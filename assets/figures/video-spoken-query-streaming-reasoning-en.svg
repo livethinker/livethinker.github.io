@@ -1,0 +1,301 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="2900" height="1230" viewBox="0 0 2900 1230" role="img" aria-labelledby="figure-title figure-description">
+<title id="figure-title">Streaming Reasoning over Video with a Spoken Query</title><desc id="figure-description">A 12-step data synthesis pipeline for streaming reasoning over video frames and a spoken query. Four stages cover the timing protocol and video preparation, causal visual annotation and evidence, query generation and insertion, and prefix-by-prefix reasoning and evaluation. Highlighted nodes show quality checks. A separate offline path supplies references to the evaluator.</desc>
+<defs>
+<marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 L 2.2 5 Z" fill="#535E6B"/></marker>
+<marker id="soft" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 L 2.2 5 Z" fill="#B8C8DB"/></marker>
+<marker id="retry" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 L 2.2 5 Z" fill="#88A9CE"/></marker>
+<marker id="reference" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 L 2.2 5 Z" fill="#8E9DAD"/></marker>
+<marker id="small" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 L 2.2 5 Z" fill="#88A9CE"/></marker>
+<marker id="soft1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 L 2.2 5 Z" fill="#B8C8DB"/></marker>
+<marker id="retry1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 L 2.2 5 Z" fill="#88A9CE"/></marker>
+<marker id="soft2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 L 2.2 5 Z" fill="#B8C8DB"/></marker>
+<marker id="retry2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 L 2.2 5 Z" fill="#88A9CE"/></marker>
+<marker id="soft3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 L 2.2 5 Z" fill="#B8C8DB"/></marker>
+<marker id="retry3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 L 2.2 5 Z" fill="#88A9CE"/></marker>
+<marker id="soft4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 L 2.2 5 Z" fill="#B8C8DB"/></marker>
+<marker id="retry4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 L 2.2 5 Z" fill="#88A9CE"/></marker>
+</defs>
+<rect x="0" y="0" width="2900" height="1230" rx="0" fill="#F3F7FE" stroke="#F3F7FE" stroke-width="0"/>
+<text x="46" y="63" fill="#173E68" font-family="Liberation Sans, Arial, sans-serif" font-size="44" font-weight="700" text-anchor="start">Streaming Reasoning over Video with a Spoken Query</text>
+<text x="46" y="107" fill="#506A85" font-family="Liberation Sans, Arial, sans-serif" font-size="26" font-weight="400" text-anchor="start">Data synthesis pipeline</text>
+<rect x="34" y="138" width="430" height="948" rx="24" fill="#FFFFFF" stroke="#AFC8EB" stroke-width="2.8"/>
+<rect x="488" y="138" width="620" height="948" rx="24" fill="#FFFFFF" stroke="#AFC8EB" stroke-width="2.8"/>
+<rect x="1132" y="138" width="750" height="948" rx="24" fill="#FFFFFF" stroke="#AFC8EB" stroke-width="2.8"/>
+<rect x="1906" y="138" width="960" height="948" rx="24" fill="#FFFFFF" stroke="#AFC8EB" stroke-width="2.8"/>
+<rect x="62" y="190" width="374" height="160" rx="12" fill="#F3F7FE" stroke="#D0DFF2" stroke-width="1.4"/>
+<circle cx="95" cy="225" r="18" fill="#FFFFFF" stroke="#AFC8EB" stroke-width="1.6"/>
+<text x="95" y="231" fill="#2A79D8" font-family="Liberation Sans, Arial, sans-serif" font-size="17" font-weight="700" text-anchor="middle">01</text>
+<text x="127" y="234" fill="#173E68" font-family="Liberation Sans, Arial, sans-serif" font-size="24" font-weight="700" text-anchor="start">Set task and timing rules</text>
+<text x="249" y="267" fill="#506A85" font-family="Liberation Sans, Arial, sans-serif" font-size="21" font-weight="400" text-anchor="middle">Video chunks and spoken queries</text>
+<text x="249" y="297" fill="#506A85" font-family="Liberation Sans, Arial, sans-serif" font-size="20" font-weight="400" text-anchor="middle">Response timing and reasoning budget</text>
+<text x="249" y="327" fill="#506A85" font-family="Liberation Sans, Arial, sans-serif" font-size="21" font-weight="400" text-anchor="middle">End states and available information</text>
+<path d="M 249 351 L 249 402" fill="none" stroke="#B8C8DB" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#soft1)"/>
+<rect x="62" y="404" width="374" height="265" rx="12" fill="#F3F7FE" stroke="#D0DFF2" stroke-width="1.4"/>
+<circle cx="95" cy="439" r="18" fill="#FFFFFF" stroke="#AFC8EB" stroke-width="1.6"/>
+<text x="95" y="445" fill="#2A79D8" font-family="Liberation Sans, Arial, sans-serif" font-size="17" font-weight="700" text-anchor="middle">02</text>
+<text x="127" y="448" fill="#173E68" font-family="Liberation Sans, Arial, sans-serif" font-size="26" font-weight="700" text-anchor="start">Prepare the video</text>
+<text x="249" y="484" fill="#506A85" font-family="Liberation Sans, Arial, sans-serif" font-size="23" font-weight="400" text-anchor="middle">Select and chunk the videos</text>
+<text x="84" y="551" fill="#506A85" font-family="Liberation Sans, Arial, sans-serif" font-size="20" font-weight="400" text-anchor="start">Video</text>
+<rect x="140" y="515" width="78" height="62" rx="6" fill="#FFFFFF" stroke="#AFC8EB" stroke-width="1.3"/>
+<path d="M 173 534 L 173 558 L 192 546 Z" fill="#D8E8FB" stroke="#AFC8EB" stroke-width="1.1"/>
+<text x="179" y="608" fill="#506A85" font-family="Liberation Sans, Arial, sans-serif" font-size="20" font-weight="400" text-anchor="middle">t₀</text>
+<path d="M 219 546 L 232 546" fill="none" stroke="#B8C8DB" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#soft1)"/>
+<rect x="233" y="515" width="78" height="62" rx="6" fill="#FFFFFF" stroke="#AFC8EB" stroke-width="1.3"/>
+<path d="M 266 534 L 266 558 L 285 546 Z" fill="#D8E8FB" stroke="#AFC8EB" stroke-width="1.1"/>
+<text x="272" y="608" fill="#506A85" font-family="Liberation Sans, Arial, sans-serif" font-size="20" font-weight="400" text-anchor="middle">t₁</text>
+<path d="M 312 546 L 325 546" fill="none" stroke="#B8C8DB" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#soft1)"/>
+<rect x="326" y="515" width="78" height="62" rx="6" fill="#FFFFFF" stroke="#AFC8EB" stroke-width="1.3"/>
+<path d="M 359 534 L 359 558 L 378 546 Z" fill="#D8E8FB" stroke="#AFC8EB" stroke-width="1.1"/>
+<text x="365" y="608" fill="#506A85" font-family="Liberation Sans, Arial, sans-serif" font-size="20" font-weight="400" text-anchor="middle">t₂</text>
+<text x="249" y="649" fill="#506A85" font-family="Liberation Sans, Arial, sans-serif" font-size="20" font-weight="400" text-anchor="middle">Frame quality, timestamps and source</text>
+<path d="M 249 670 L 249 717" fill="none" stroke="#B8C8DB" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#soft1)"/>
+<rect x="62" y="719" width="374" height="95" rx="12" fill="#F8FBFF" stroke="#D0DFF2" stroke-width="1.4"/>
+<text x="249" y="759" fill="#173E68" font-family="Liberation Sans, Arial, sans-serif" font-size="29" font-weight="700" text-anchor="middle">Video stream</text>
+<text x="249" y="794" fill="#506A85" font-family="Liberation Sans, Arial, sans-serif" font-size="21" font-weight="400" text-anchor="middle">Frames with arrival timestamps</text>
+<text x="249" y="925" fill="#173E68" font-family="Liberation Sans, Arial, sans-serif" font-size="23" font-weight="700" text-anchor="middle">Generation and evaluation protocol</text>
+<text x="249" y="960" fill="#506A85" font-family="Liberation Sans, Arial, sans-serif" font-size="20" font-weight="400" text-anchor="middle">The same timing rules apply at every step.</text>
+<rect x="518" y="190" width="560" height="264" rx="12" fill="#F3F7FE" stroke="#D0DFF2" stroke-width="1.4"/>
+<circle cx="551" cy="225" r="18" fill="#FFFFFF" stroke="#AFC8EB" stroke-width="1.6"/>
+<text x="551" y="231" fill="#2A79D8" font-family="Liberation Sans, Arial, sans-serif" font-size="17" font-weight="700" text-anchor="middle">03</text>
+<text x="583" y="234" fill="#173E68" font-family="Liberation Sans, Arial, sans-serif" font-size="26" font-weight="700" text-anchor="start">Annotate each video chunk</text>
+<text x="798" y="269" fill="#173E68" font-family="Liberation Sans, Arial, sans-serif" font-size="24" font-weight="400" text-anchor="middle">Use the current chunk and all earlier chunks.</text>
+<rect x="544" y="291" width="244" height="32" rx="6" fill="#FFFFFF" stroke="#D0DFF2" stroke-width="1"/>
+<text x="666" y="315" fill="#506A85" font-family="Liberation Sans, Arial, sans-serif" font-size="21" font-weight="400" text-anchor="middle">Scene description</text>
+<rect x="808" y="291" width="244" height="32" rx="6" fill="#FFFFFF" stroke="#D0DFF2" stroke-width="1"/>
+<text x="930" y="315" fill="#506A85" font-family="Liberation Sans, Arial, sans-serif" font-size="21" font-weight="400" text-anchor="middle">Entities</text>
+<rect x="544" y="331" width="244" height="32" rx="6" fill="#FFFFFF" stroke="#D0DFF2" stroke-width="1"/>
+<text x="666" y="355" fill="#506A85" font-family="Liberation Sans, Arial, sans-serif" font-size="21" font-weight="400" text-anchor="middle">Entity relationships</text>
+<rect x="808" y="331" width="244" height="32" rx="6" fill="#FFFFFF" stroke="#D0DFF2" stroke-width="1"/>
+<text x="930" y="355" fill="#506A85" font-family="Liberation Sans, Arial, sans-serif" font-size="21" font-weight="400" text-anchor="middle">Actions and events</text>
+<rect x="544" y="371" width="244" height="32" rx="6" fill="#FFFFFF" stroke="#D0DFF2" stroke-width="1"/>
+<text x="666" y="395" fill="#506A85" font-family="Liberation Sans, Arial, sans-serif" font-size="21" font-weight="400" text-anchor="middle">Visual attributes</text>
+<rect x="808" y="371" width="244" height="32" rx="6" fill="#FFFFFF" stroke="#D0DFF2" stroke-width="1"/>
+<text x="930" y="395" fill="#506A85" font-family="Liberation Sans, Arial, sans-serif" font-size="21" font-weight="400" text-anchor="middle">State changes</text>
+<text x="798" y="433" fill="#506A85" font-family="Liberation Sans, Arial, sans-serif" font-size="21" font-weight="400" text-anchor="middle">Record timestamps, visual evidence and uncertainty.</text>
+<path d="M 798 455 L 798 496" fill="none" stroke="#B8C8DB" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#soft2)"/>
+<rect x="518" y="498" width="560" height="135" rx="12" fill="#FBE9EF" stroke="#CD8CA3" stroke-width="1.8"/>
+<circle cx="551" cy="533" r="18" fill="#FFFFFF" stroke="#CD8CA3" stroke-width="1.6"/>
+<text x="551" y="539" fill="#8E3E5D" font-family="Liberation Sans, Arial, sans-serif" font-size="17" font-weight="700" text-anchor="middle">04</text>
+<text x="583" y="542" fill="#8E3E5D" font-family="Liberation Sans, Arial, sans-serif" font-size="26" font-weight="700" text-anchor="start">Evaluate visual annotations</text>
+<text x="798" y="578" fill="#865A6B" font-family="Liberation Sans, Arial, sans-serif" font-size="22" font-weight="400" text-anchor="middle">Check facts, key omissions and entity continuity.</text>
+<text x="798" y="610" fill="#865A6B" font-family="Liberation Sans, Arial, sans-serif" font-size="22" font-weight="400" text-anchor="middle">Verify each claim against the frames and timing.</text>
+<path d="M 518 567 H 504 V 320 H 517" fill="none" stroke="#88A9CE" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="6 6" marker-end="url(#retry2)"/>
+<path d="M 798 634 L 798 678" fill="none" stroke="#B8C8DB" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#soft2)"/>
+<rect x="518" y="680" width="560" height="200" rx="12" fill="#F3F7FE" stroke="#D0DFF2" stroke-width="1.4"/>
+<circle cx="551" cy="715" r="18" fill="#FFFFFF" stroke="#AFC8EB" stroke-width="1.6"/>
+<text x="551" y="721" fill="#2A79D8" font-family="Liberation Sans, Arial, sans-serif" font-size="17" font-weight="700" text-anchor="middle">05</text>
+<text x="583" y="724" fill="#173E68" font-family="Liberation Sans, Arial, sans-serif" font-size="26" font-weight="700" text-anchor="start">Link events to visual evidence</text>
+<rect x="548" y="747" width="100" height="43" rx="7" fill="#FFFFFF" stroke="#D0DFF2" stroke-width="1.2"/>
+<text x="598.0" y="776" fill="#173E68" font-family="Liberation Sans, Arial, sans-serif" font-size="23" font-weight="400" text-anchor="middle">Entity</text>
+<rect x="690" y="747" width="100" height="43" rx="7" fill="#FFFFFF" stroke="#D0DFF2" stroke-width="1.2"/>
+<text x="740.0" y="776" fill="#173E68" font-family="Liberation Sans, Arial, sans-serif" font-size="23" font-weight="400" text-anchor="middle">Event</text>
+<rect x="836" y="747" width="212" height="43" rx="7" fill="#FFFFFF" stroke="#D0DFF2" stroke-width="1.2"/>
+<text x="942.0" y="776" fill="#173E68" font-family="Liberation Sans, Arial, sans-serif" font-size="23" font-weight="400" text-anchor="middle">Video evidence</text>
+<path d="M 649 768 L 688 768" fill="none" stroke="#B8C8DB" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#soft2)"/>
+<path d="M 791 768 L 834 768" fill="none" stroke="#B8C8DB" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#soft2)"/>
+<text x="798" y="825" fill="#506A85" font-family="Liberation Sans, Arial, sans-serif" font-size="22" font-weight="400" text-anchor="middle">Link confirmed and tentative findings across chunks.</text>
+<text x="798" y="857" fill="#506A85" font-family="Liberation Sans, Arial, sans-serif" font-size="21" font-weight="400" text-anchor="middle">Record when each piece of evidence becomes available.</text>
+<path d="M 798 881 L 798 935" fill="none" stroke="#B8C8DB" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#soft2)"/>
+<rect x="594" y="937" width="408" height="74" rx="12" fill="#F8FBFF" stroke="#D0DFF2" stroke-width="1.4"/>
+<rect x="615" y="958" width="27" height="31" rx="4" fill="#FFFFFF" stroke="#AFC8EB" stroke-width="1.2"/>
+<path d="M 621 968 L 636 968" fill="none" stroke="#6883A2" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 621 975 L 636 975" fill="none" stroke="#6883A2" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 621 982 L 631 982" fill="none" stroke="#6883A2" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="817" y="969" fill="#173E68" font-family="Liberation Sans, Arial, sans-serif" font-size="22" font-weight="700" text-anchor="middle">Temporal evidence table</text>
+<text x="817" y="997" fill="#173E68" font-family="Liberation Sans, Arial, sans-serif" font-size="22" font-weight="700" text-anchor="middle">or event graph</text>
+<rect x="1162" y="190" width="690" height="108" rx="12" fill="#F3F7FE" stroke="#D0DFF2" stroke-width="1.4"/>
+<circle cx="1195" cy="225" r="18" fill="#FFFFFF" stroke="#AFC8EB" stroke-width="1.6"/>
+<text x="1195" y="231" fill="#2A79D8" font-family="Liberation Sans, Arial, sans-serif" font-size="17" font-weight="700" text-anchor="middle">06</text>
+<text x="1227" y="234" fill="#173E68" font-family="Liberation Sans, Arial, sans-serif" font-size="26" font-weight="700" text-anchor="start">Select a task or topic seed</text>
+<text x="1507" y="271" fill="#506A85" font-family="Liberation Sans, Arial, sans-serif" font-size="23" font-weight="400" text-anchor="middle">Choose a task from the seed pool using the video evidence.</text>
+<path d="M 1507 299 L 1507 332" fill="none" stroke="#B8C8DB" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#soft3)"/>
+<rect x="1162" y="334" width="690" height="216" rx="12" fill="#F3F7FE" stroke="#D0DFF2" stroke-width="1.4"/>
+<circle cx="1195" cy="369" r="18" fill="#FFFFFF" stroke="#AFC8EB" stroke-width="1.6"/>
+<text x="1195" y="375" fill="#2A79D8" font-family="Liberation Sans, Arial, sans-serif" font-size="17" font-weight="700" text-anchor="middle">07</text>
+<text x="1227" y="378" fill="#173E68" font-family="Liberation Sans, Arial, sans-serif" font-size="26" font-weight="700" text-anchor="start">Generate the query and its references</text>
+<rect x="1190" y="402" width="350" height="118" rx="8" fill="#FFFFFF" stroke="#D0DFF2" stroke-width="1.2"/>
+<text x="1365" y="442" fill="#173E68" font-family="Liberation Sans, Arial, sans-serif" font-size="24" font-weight="700" text-anchor="middle">Query text and timing</text>
+<text x="1365" y="479" fill="#506A85" font-family="Liberation Sans, Arial, sans-serif" font-size="21" font-weight="400" text-anchor="middle">Observation and insertion windows</text>
+<text x="1365" y="507" fill="#506A85" font-family="Liberation Sans, Arial, sans-serif" font-size="19" font-weight="400" text-anchor="middle">Task type and visual evidence needed</text>
+<rect x="1568" y="402" width="258" height="118" rx="8" fill="#FFFFFF" stroke="#D0DFF2" stroke-width="1.2"/>
+<text x="1697" y="442" fill="#173E68" font-family="Liberation Sans, Arial, sans-serif" font-size="25" font-weight="700" text-anchor="middle">Reference answer</text>
+<text x="1697" y="479" fill="#506A85" font-family="Liberation Sans, Arial, sans-serif" font-size="19" font-weight="400" text-anchor="middle">Rubric and evidence spans</text>
+<text x="1697" y="507" fill="#506A85" font-family="Liberation Sans, Arial, sans-serif" font-size="19" font-weight="400" text-anchor="middle">For offline evaluation only</text>
+<path d="M 1365 521 V 573 H 1507 V 590" fill="none" stroke="#B8C8DB" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#soft3)"/>
+<path d="M 1697 521 V 573 H 1508" fill="none" stroke="#8E9DAD" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="6 6" marker-end="url(#reference)"/>
+<rect x="1162" y="592" width="690" height="116" rx="12" fill="#FBE9EF" stroke="#CD8CA3" stroke-width="1.8"/>
+<circle cx="1195" cy="627" r="18" fill="#FFFFFF" stroke="#CD8CA3" stroke-width="1.6"/>
+<text x="1195" y="633" fill="#8E3E5D" font-family="Liberation Sans, Arial, sans-serif" font-size="17" font-weight="700" text-anchor="middle">08</text>
+<text x="1227" y="636" fill="#8E3E5D" font-family="Liberation Sans, Arial, sans-serif" font-size="26" font-weight="700" text-anchor="start">Evaluate the query and its timing</text>
+<text x="1507" y="667" fill="#865A6B" font-family="Liberation Sans, Arial, sans-serif" font-size="22" font-weight="400" text-anchor="middle">Is the answer grounded in the video?</text>
+<text x="1507" y="695" fill="#865A6B" font-family="Liberation Sans, Arial, sans-serif" font-size="22" font-weight="400" text-anchor="middle">Check clarity, video dependence and insertion timing.</text>
+<path d="M 1162 650 H 1148 V 443 H 1161" fill="none" stroke="#88A9CE" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="6 6" marker-end="url(#retry3)"/>
+<path d="M 1507 709 L 1507 748" fill="none" stroke="#B8C8DB" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#soft3)"/>
+<rect x="1162" y="750" width="690" height="280" rx="12" fill="#F3F7FE" stroke="#D0DFF2" stroke-width="1.4"/>
+<circle cx="1195" cy="785" r="18" fill="#FFFFFF" stroke="#AFC8EB" stroke-width="1.6"/>
+<text x="1195" y="791" fill="#2A79D8" font-family="Liberation Sans, Arial, sans-serif" font-size="17" font-weight="700" text-anchor="middle">09</text>
+<text x="1227" y="794" fill="#173E68" font-family="Liberation Sans, Arial, sans-serif" font-size="26" font-weight="700" text-anchor="start">Schedule the query and assemble both streams</text>
+<text x="1507" y="829" fill="#506A85" font-family="Liberation Sans, Arial, sans-serif" font-size="22" font-weight="400" text-anchor="middle">Use TTS to voice the query, then check its duration and timing.</text>
+<text x="1190" y="909" fill="#506A85" font-family="Liberation Sans, Arial, sans-serif" font-size="20" font-weight="400" text-anchor="start">Video</text>
+<text x="1190" y="951" fill="#506A85" font-family="Liberation Sans, Arial, sans-serif" font-size="20" font-weight="400" text-anchor="start">Speech</text>
+<rect x="1280.0" y="884" width="62" height="35" rx="4" fill="#FFFFFF" stroke="#AFC8EB" stroke-width="1.1"/>
+<path d="M 1306.0 893 L 1306.0 910 L 1320.0 901.5 Z" fill="#D8E8FB" stroke="#AFC8EB" stroke-width="1"/>
+<rect x="1355.2" y="884" width="62" height="35" rx="4" fill="#FFFFFF" stroke="#AFC8EB" stroke-width="1.1"/>
+<path d="M 1381.2 893 L 1381.2 910 L 1395.2 901.5 Z" fill="#D8E8FB" stroke="#AFC8EB" stroke-width="1"/>
+<rect x="1430.4" y="884" width="62" height="35" rx="4" fill="#FFFFFF" stroke="#AFC8EB" stroke-width="1.1"/>
+<path d="M 1456.4 893 L 1456.4 910 L 1470.4 901.5 Z" fill="#D8E8FB" stroke="#AFC8EB" stroke-width="1"/>
+<rect x="1505.6" y="884" width="62" height="35" rx="4" fill="#FFFFFF" stroke="#AFC8EB" stroke-width="1.1"/>
+<path d="M 1531.6 893 L 1531.6 910 L 1545.6 901.5 Z" fill="#D8E8FB" stroke="#AFC8EB" stroke-width="1"/>
+<rect x="1580.8" y="884" width="62" height="35" rx="4" fill="#FFFFFF" stroke="#AFC8EB" stroke-width="1.1"/>
+<path d="M 1606.8 893 L 1606.8 910 L 1620.8 901.5 Z" fill="#D8E8FB" stroke="#AFC8EB" stroke-width="1"/>
+<rect x="1656.0" y="884" width="62" height="35" rx="4" fill="#FFFFFF" stroke="#AFC8EB" stroke-width="1.1"/>
+<path d="M 1682.0 893 L 1682.0 910 L 1696.0 901.5 Z" fill="#D8E8FB" stroke="#AFC8EB" stroke-width="1"/>
+<text x="1718" y="871" fill="#506A85" font-family="Liberation Sans, Arial, sans-serif" font-size="19" font-weight="400" text-anchor="middle">Video ends</text>
+<path d="M 1718 879 L 1718 966" fill="none" stroke="#88A9CE" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="5 5"/>
+<rect x="1470" y="931" width="326" height="30" rx="5" fill="#E7F2FF" stroke="#AFC8EB" stroke-width="1.2"/>
+<path d="M 1484.0 941.689418234764 L 1484.0 950.310581765236" fill="none" stroke="#45B7E4" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 1490.340425531915 941.7169044091538 L 1490.340425531915 950.2830955908462" fill="none" stroke="#45B7E4" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 1496.6808510638298 937.923458164304 L 1496.6808510638298 954.076541835696" fill="none" stroke="#45B7E4" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 1503.0212765957447 941.936622039646 L 1503.0212765957447 950.063377960354" fill="none" stroke="#45B7E4" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 1509.3617021276596 939.7521680648736 L 1509.3617021276596 952.2478319351264" fill="none" stroke="#45B7E4" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 1515.7021276595744 942.0257049656482 L 1515.7021276595744 949.9742950343518" fill="none" stroke="#45B7E4" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 1522.0425531914893 944.458726793742 L 1522.0425531914893 947.541273206258" fill="none" stroke="#45B7E4" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 1528.3829787234042 943.5138360485439 L 1528.3829787234042 948.4861639514561" fill="none" stroke="#45B7E4" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 1534.723404255319 943.5713868797621 L 1534.723404255319 948.4286131202379" fill="none" stroke="#45B7E4" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 1541.063829787234 940.4699111103296 L 1541.063829787234 951.5300888896704" fill="none" stroke="#45B7E4" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 1547.404255319149 941.9886688283542 L 1547.404255319149 950.0113311716458" fill="none" stroke="#45B7E4" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 1553.7446808510638 941.715155908321 L 1553.7446808510638 950.284844091679" fill="none" stroke="#45B7E4" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 1560.0851063829787 939.9256494127621 L 1560.0851063829787 952.0743505872379" fill="none" stroke="#45B7E4" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 1566.4255319148936 938.9618836946953 L 1566.4255319148936 953.0381163053047" fill="none" stroke="#45B7E4" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 1572.7659574468084 943.6770779683881 L 1572.7659574468084 948.3229220316119" fill="none" stroke="#45B7E4" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 1579.1063829787233 944.5 L 1579.1063829787233 947.5" fill="none" stroke="#45B7E4" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 1585.4468085106382 942.1000189871656 L 1585.4468085106382 949.8999810128344" fill="none" stroke="#45B7E4" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 1591.787234042553 938.5301552160364 L 1591.787234042553 953.4698447839636" fill="none" stroke="#45B7E4" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 1598.127659574468 939.0496283307134 L 1598.127659574468 952.9503716692866" fill="none" stroke="#45B7E4" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 1604.468085106383 939.6462152746346 L 1604.468085106383 952.3537847253654" fill="none" stroke="#45B7E4" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 1610.8085106382978 935.9389806531682 L 1610.8085106382978 956.0610193468318" fill="none" stroke="#45B7E4" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 1617.148936170213 942.6101766664796 L 1617.148936170213 949.3898233335204" fill="none" stroke="#45B7E4" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 1623.4893617021276 939.9022651819812 L 1623.4893617021276 952.0977348180188" fill="none" stroke="#45B7E4" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 1629.8297872340427 943.8896717859093 L 1629.8297872340427 948.1103282140907" fill="none" stroke="#45B7E4" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 1636.1702127659573 944.3527231711302 L 1636.1702127659573 947.6472768288698" fill="none" stroke="#45B7E4" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 1642.5106382978724 943.2123671692044 L 1642.5106382978724 948.7876328307956" fill="none" stroke="#45B7E4" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 1648.851063829787 941.1630480165279 L 1648.851063829787 950.8369519834721" fill="none" stroke="#45B7E4" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 1655.1914893617022 937.0534947670222 L 1655.1914893617022 954.9465052329778" fill="none" stroke="#45B7E4" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 1661.531914893617 941.1041698859498 L 1661.531914893617 950.8958301140502" fill="none" stroke="#45B7E4" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 1667.872340425532 938.9523989943741 L 1667.872340425532 953.0476010056259" fill="none" stroke="#45B7E4" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 1674.212765957447 939.9618630854155 L 1674.212765957447 952.0381369145845" fill="none" stroke="#45B7E4" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 1680.5531914893618 942.8357670813683 L 1680.5531914893618 949.1642329186317" fill="none" stroke="#45B7E4" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 1686.8936170212767 944.3138061962005 L 1686.8936170212767 947.6861938037995" fill="none" stroke="#45B7E4" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 1693.2340425531916 943.9683479372333 L 1693.2340425531916 948.0316520627667" fill="none" stroke="#45B7E4" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 1699.5744680851064 942.977784726863 L 1699.5744680851064 949.022215273137" fill="none" stroke="#45B7E4" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 1705.9148936170213 941.3496705331265 L 1705.9148936170213 950.6503294668735" fill="none" stroke="#45B7E4" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 1712.2553191489362 937.7139147824295 L 1712.2553191489362 954.2860852175705" fill="none" stroke="#45B7E4" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 1718.595744680851 939.5925182134291 L 1718.595744680851 952.4074817865709" fill="none" stroke="#45B7E4" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 1724.936170212766 941.0782511234738 L 1724.936170212766 950.9217488765262" fill="none" stroke="#45B7E4" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 1731.276595744681 941.1279786216087 L 1731.276595744681 950.8720213783913" fill="none" stroke="#45B7E4" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 1737.6170212765958 943.5080988624694 L 1737.6170212765958 948.4919011375306" fill="none" stroke="#45B7E4" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 1743.9574468085107 943.9475574864211 L 1743.9574468085107 948.0524425135789" fill="none" stroke="#45B7E4" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 1750.2978723404256 940.2970252901479 L 1750.2978723404256 951.7029747098521" fill="none" stroke="#45B7E4" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 1756.6382978723404 938.9054444208417 L 1756.6382978723404 953.0945555791583" fill="none" stroke="#45B7E4" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 1762.9787234042553 940.8235290282245 L 1762.9787234042553 951.1764709717755" fill="none" stroke="#45B7E4" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 1769.3191489361702 938.4275115246302 L 1769.3191489361702 953.5724884753698" fill="none" stroke="#45B7E4" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 1775.659574468085 939.324244989612 L 1775.659574468085 952.675755010388" fill="none" stroke="#45B7E4" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 1782.0 938.7880515118688 L 1782.0 953.2119484881312" fill="none" stroke="#45B7E4" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 1470 925 L 1470 972" fill="none" stroke="#88A9CE" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 1796 925 L 1796 972" fill="none" stroke="#88A9CE" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="1470" y="992" fill="#506A85" font-family="Liberation Sans, Arial, sans-serif" font-size="17" font-weight="400" text-anchor="middle">Query starts</text>
+<text x="1796" y="992" fill="#506A85" font-family="Liberation Sans, Arial, sans-serif" font-size="17" font-weight="400" text-anchor="middle">Query ends</text>
+<text x="1507" y="1017" fill="#173E68" font-family="Liberation Sans, Arial, sans-serif" font-size="20" font-weight="400" text-anchor="middle">Stream by arrival time. The spoken query may outlast the video.</text>
+<rect x="1936" y="190" width="900" height="438" rx="12" fill="#F3F7FE" stroke="#D0DFF2" stroke-width="1.4"/>
+<circle cx="1969" cy="225" r="18" fill="#FFFFFF" stroke="#AFC8EB" stroke-width="1.6"/>
+<text x="1969" y="231" fill="#2A79D8" font-family="Liberation Sans, Arial, sans-serif" font-size="17" font-weight="700" text-anchor="middle">10</text>
+<text x="2001" y="234" fill="#173E68" font-family="Liberation Sans, Arial, sans-serif" font-size="26" font-weight="700" text-anchor="start">Generate reasoning from each new prefix</text>
+<text x="2386" y="266" fill="#173E68" font-family="Liberation Sans, Arial, sans-serif" font-size="24" font-weight="400" text-anchor="middle">Visual annotations so far + spoken query so far + prior reasoning</text>
+<path d="M 1984 339 L 2014 325 L 2044 339 L 2014 353 Z" fill="#F8FBFF" stroke="#AFC8EB" stroke-width="1.5"/>
+<path d="M 1984 328 L 2014 314 L 2044 328 L 2014 342 Z" fill="#F8FBFF" stroke="#AFC8EB" stroke-width="1.5"/>
+<path d="M 1984 317 L 2014 303 L 2044 317 L 2014 331 Z" fill="#F8FBFF" stroke="#AFC8EB" stroke-width="1.5"/>
+<circle cx="1998" cy="317" r="2.4" fill="#45B7E4"/>
+<circle cx="2014" cy="310" r="2.4" fill="#45B7E4"/>
+<circle cx="2030" cy="317" r="2.4" fill="#45B7E4"/>
+<circle cx="2014" cy="324" r="2.4" fill="#45B7E4"/>
+<rect x="2132" y="300" width="484" height="58" rx="9" fill="#FFFFFF" stroke="#D0DFF2" stroke-width="1.3"/>
+<text x="2374" y="339" fill="#173E68" font-family="Liberation Sans, Arial, sans-serif" font-size="24" font-weight="700" text-anchor="middle">Teacher reasons over the current prefix</text>
+<path d="M 2048 329 L 2130 329" fill="none" stroke="#B8C8DB" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#soft4)"/>
+<path d="M 2374 359 V 390 H 2139 V 418" fill="none" stroke="#B8C8DB" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#soft4)"/>
+<path d="M 2374 390 H 2647 V 418" fill="none" stroke="#B8C8DB" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#soft4)"/>
+<text x="2139" y="412" fill="#506A85" font-family="Liberation Sans, Arial, sans-serif" font-size="18" font-weight="400" text-anchor="middle">More reasoning needed</text>
+<text x="2647" y="412" fill="#506A85" font-family="Liberation Sans, Arial, sans-serif" font-size="18" font-weight="400" text-anchor="middle">No update needed</text>
+<rect x="1976" y="420" width="326" height="60" rx="10" fill="#EDF6FF" stroke="#AFC8EB" stroke-width="1.4"/>
+<text x="2139" y="459" fill="#173E68" font-family="Liberation Sans, Arial, sans-serif" font-size="28" font-weight="700" text-anchor="middle">Update reasoning</text>
+<rect x="2492" y="420" width="310" height="60" rx="10" fill="#FFFFFF" stroke="#D0DFF2" stroke-width="1.4"/>
+<text x="2647" y="459" fill="#173E68" font-family="Liberation Mono, Consolas, monospace" font-size="28" font-weight="400" text-anchor="middle">&lt;skip&gt;</text>
+<path d="M 2139 481 V 499 H 2386 V 516" fill="none" stroke="#B8C8DB" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#soft4)"/>
+<path d="M 2647 481 V 499 H 2386" fill="none" stroke="#B8C8DB" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="2070" y="518" width="638" height="48" rx="7" fill="#F8FBFF" stroke="#D0DFF2" stroke-width="1"/>
+<text x="2389" y="551" fill="#506A85" font-family="Liberation Mono, Consolas, monospace" font-size="26" font-weight="400" text-anchor="middle">&lt;end_chunk_reasoning&gt;</text>
+<path d="M 2709 542 H 2814 V 329 H 2617" fill="none" stroke="#B8C8DB" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#soft4)"/>
+<text x="2740" y="372" fill="#506A85" font-family="Liberation Sans, Arial, sans-serif" font-size="18" font-weight="400" text-anchor="middle">Update history</text>
+<text x="2386" y="604" fill="#173E68" font-family="Liberation Sans, Arial, sans-serif" font-size="25" font-weight="400" text-anchor="middle">Give the final answer when the response conditions are met.</text>
+<path d="M 2386 629 L 2386 680" fill="none" stroke="#B8C8DB" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#soft4)"/>
+<rect x="1936" y="682" width="900" height="124" rx="12" fill="#FBE9EF" stroke="#CD8CA3" stroke-width="1.8"/>
+<circle cx="1969" cy="717" r="18" fill="#FFFFFF" stroke="#CD8CA3" stroke-width="1.6"/>
+<text x="1969" y="723" fill="#8E3E5D" font-family="Liberation Sans, Arial, sans-serif" font-size="17" font-weight="700" text-anchor="middle">11</text>
+<text x="2001" y="726" fill="#8E3E5D" font-family="Liberation Sans, Arial, sans-serif" font-size="26" font-weight="700" text-anchor="start">Evaluate the streaming trajectory</text>
+<text x="2386" y="764" fill="#865A6B" font-family="Liberation Sans, Arial, sans-serif" font-size="22" font-weight="400" text-anchor="middle">At each step, check causality and the choice to reason or skip.</text>
+<text x="2386" y="793" fill="#865A6B" font-family="Liberation Sans, Arial, sans-serif" font-size="22" font-weight="400" text-anchor="middle">Assess the answer, response timing, compute budget and format.</text>
+<path d="M 1936 744 H 1919 V 358 H 1935" fill="none" stroke="#88A9CE" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="6 6" marker-end="url(#retry4)"/>
+<path d="M 2386 807 L 2386 848" fill="none" stroke="#B8C8DB" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#soft4)"/>
+<rect x="1936" y="850" width="900" height="170" rx="12" fill="#F3F7FE" stroke="#D0DFF2" stroke-width="1.4"/>
+<circle cx="1969" cy="885" r="18" fill="#FFFFFF" stroke="#AFC8EB" stroke-width="1.6"/>
+<text x="1969" y="891" fill="#2A79D8" font-family="Liberation Sans, Arial, sans-serif" font-size="17" font-weight="700" text-anchor="middle">12</text>
+<rect x="2206.53" y="868" width="249.33" height="34" rx="4" fill="#FBE9EF" stroke="#FBE9EF" stroke-width="0"/>
+<text x="2001" y="894" fill="#173E68" font-family="Liberation Sans, Arial, sans-serif" font-size="26" font-weight="700" text-anchor="start">Filter, repair and <tspan fill="#8E3E5D">validate the dataset</tspan></text>
+<rect x="2422.47" y="907" width="149.91" height="30" rx="4" fill="#FBE9EF" stroke="#FBE9EF" stroke-width="0"/>
+<text x="2360" y="929" fill="#506A85" font-family="Liberation Sans, Arial, sans-serif" font-size="23" font-weight="400" text-anchor="middle">Repair errors, deduplicate, check distributions, <tspan fill="#8E3E5D">audit samples</tspan> and split by source.</text>
+<text x="2370" y="986" fill="#173E68" font-family="Liberation Sans, Arial, sans-serif" font-size="30" font-weight="700" text-anchor="middle">Training and evaluation data</text>
+<path d="M 2724 956 V 988 C 2724 1000 2782 1000 2782 988 V 956" fill="#F8FBFF" stroke="#AFC8EB" stroke-width="1.6"/>
+<ellipse cx="2753" cy="956" rx="29" ry="9" fill="#F8FBFF" stroke="#AFC8EB" stroke-width="1.6"/>
+<ellipse cx="2753" cy="972" rx="29" ry="9" fill="none" stroke="#AFC8EB" stroke-width="1.6"/>
+<ellipse cx="2753" cy="988" rx="29" ry="9" fill="none" stroke="#AFC8EB" stroke-width="1.6"/>
+<circle cx="2738" cy="971" r="2.3" fill="#45B7E4"/>
+<circle cx="2738" cy="987" r="2.3" fill="#2A79D8"/>
+<path d="M 437 767 H 476 V 247 H 516" fill="none" stroke="#535E6B" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M 1003 974 H 1120 V 247 H 1160" fill="none" stroke="#535E6B" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M 1853 901 H 1894 V 247 H 1934" fill="none" stroke="#535E6B" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M 62 767 H 48 V 1058 H 1146 V 901 H 1160" fill="none" stroke="#B8C8DB" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#soft)"/>
+<rect x="590" y="1037" width="310" height="34" rx="0" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="0"/>
+<text x="745" y="1061" fill="#506A85" font-family="Liberation Sans, Arial, sans-serif" font-size="21" font-weight="400" text-anchor="middle">Original video stream</text>
+<path d="M 1827 461 H 1864 V 112 H 2848 V 744 H 2837" fill="none" stroke="#8E9DAD" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="7 7" marker-end="url(#reference)"/>
+<rect x="2061.37" y="91" width="600.25" height="39" rx="0" fill="#F3F7FE" stroke="#F3F7FE" stroke-width="0"/>
+<text x="2361.5" y="118" fill="#506A85" font-family="Liberation Sans, Arial, sans-serif" font-size="24" font-weight="400" text-anchor="middle">Reference answer and evidence for offline evaluation</text>
+<text x="249.0" y="1149" fill="#173E68" font-family="Liberation Sans, Arial, sans-serif" font-size="25" font-weight="700" text-anchor="middle">Stage 1 · Protocol and inputs</text>
+<path d="M 44 1140 L 61.06 1140" fill="none" stroke="#88A9CE" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="8 9" marker-end="url(#small)"/>
+<path d="M 454 1140 L 436.94 1140" fill="none" stroke="#88A9CE" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="8 9" marker-end="url(#small)"/>
+<path d="M 37 1126 L 37 1154" fill="none" stroke="#88A9CE" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="7 7"/>
+<path d="M 461 1126 L 461 1154" fill="none" stroke="#88A9CE" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="7 7"/>
+<text x="798.0" y="1149" fill="#173E68" font-family="Liberation Sans, Arial, sans-serif" font-size="25" font-weight="700" text-anchor="middle">Stage 2 · Perception and evidence</text>
+<path d="M 498 1140 L 580.15 1140" fill="none" stroke="#88A9CE" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="8 9" marker-end="url(#small)"/>
+<path d="M 1098 1140 L 1015.85 1140" fill="none" stroke="#88A9CE" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="8 9" marker-end="url(#small)"/>
+<path d="M 491 1126 L 491 1154" fill="none" stroke="#88A9CE" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="7 7"/>
+<path d="M 1105 1126 L 1105 1154" fill="none" stroke="#88A9CE" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="7 7"/>
+<text x="1507.0" y="1149" fill="#173E68" font-family="Liberation Sans, Arial, sans-serif" font-size="25" font-weight="700" text-anchor="middle">Stage 3 · Task and input streams</text>
+<path d="M 1142 1140 L 1297.73 1140" fill="none" stroke="#88A9CE" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="8 9" marker-end="url(#small)"/>
+<path d="M 1872 1140 L 1716.27 1140" fill="none" stroke="#88A9CE" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="8 9" marker-end="url(#small)"/>
+<path d="M 1135 1126 L 1135 1154" fill="none" stroke="#88A9CE" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="7 7"/>
+<path d="M 1879 1126 L 1879 1154" fill="none" stroke="#88A9CE" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="7 7"/>
+<text x="2386.0" y="1149" fill="#173E68" font-family="Liberation Sans, Arial, sans-serif" font-size="25" font-weight="700" text-anchor="middle">Stage 4 · Reasoning and validation</text>
+<path d="M 1916 1140 L 2164.01 1140" fill="none" stroke="#88A9CE" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="8 9" marker-end="url(#small)"/>
+<path d="M 2856 1140 L 2607.99 1140" fill="none" stroke="#88A9CE" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="8 9" marker-end="url(#small)"/>
+<path d="M 1909 1126 L 1909 1154" fill="none" stroke="#88A9CE" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="7 7"/>
+<path d="M 2863 1126 L 2863 1154" fill="none" stroke="#88A9CE" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="7 7"/>
+<rect x="60" y="1180" width="34" height="24" rx="5" fill="#FBE9EF" stroke="#CD8CA3" stroke-width="1.4"/>
+<text x="108" y="1201" fill="#8E3E5D" font-family="Liberation Sans, Arial, sans-serif" font-size="20" font-weight="400" text-anchor="start">Evaluation and quality checks</text>
+<path d="M 455 1192 L 504 1192" fill="none" stroke="#535E6B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<text x="519" y="1201" fill="#506A85" font-family="Liberation Sans, Arial, sans-serif" font-size="20" font-weight="400" text-anchor="start">Main flow</text>
+<path d="M 698 1192 L 747 1192" fill="none" stroke="#8E9DAD" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="6 6" marker-end="url(#reference)"/>
+<text x="762" y="1201" fill="#506A85" font-family="Liberation Sans, Arial, sans-serif" font-size="20" font-weight="400" text-anchor="start">Offline references</text>
+<path d="M 1026 1192 L 1075 1192" fill="none" stroke="#88A9CE" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="6 6" marker-end="url(#retry)"/>
+<text x="1090" y="1201" fill="#506A85" font-family="Liberation Sans, Arial, sans-serif" font-size="20" font-weight="400" text-anchor="start">If a check fails, revisit the step that caused the error or resample.</text>
+<text x="2358" y="1201" fill="#506A85" font-family="Liberation Sans, Arial, sans-serif" font-size="20" font-weight="400" text-anchor="middle">The teacher sees only the video and query prefixes and its prior reasoning.</text>
+</svg>

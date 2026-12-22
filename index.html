@@ -1,0 +1,619 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#ffffff">
+  <title data-en="Livethinker: Real-Time Multimodal Reasoning · Technical blog">Livethinker：实时多模态推理 · 技术博客</title>
+  <meta name="description" content="Livethinker 在接收语音和视频时逐秒推理、修正判断，并决定何时回答或调用工具。通过七段演示了解模型能力、30 万条样本的后训练和 LivethinkerBench 评测。" data-en-content="Livethinker reasons over speech and video as they arrive. Explore seven demos, post-training on 300,000 examples and results on LivethinkerBench and StreamingBench.">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Livethinker：实时多模态推理 · 技术博客" data-en-content="Livethinker: Real-Time Multimodal Reasoning · Technical blog">
+  <meta property="og:description" content="Livethinker 在接收语音和视频时逐秒推理、修正判断，并决定何时回答或调用工具。通过七段演示了解模型能力、30 万条样本的后训练和 LivethinkerBench 评测。" data-en-content="Livethinker reasons over speech and video as they arrive. Explore seven demos, post-training on 300,000 examples and results on LivethinkerBench and StreamingBench.">
+  <link rel="icon" href="assets/livethinker.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/article.css">
+  <script src="assets/app.js" defer></script>
+</head>
+<body id="top">
+  <a class="skip-link" href="#article"><span data-en="Skip to article">跳至文章正文</span></a>
+  <header class="site-header">
+    <div class="header-inner page-width">
+      <a class="brand" href="#top" aria-label="EIT-NLP · Livethinker 项目主页" data-en-label="EIT-NLP · Livethinker project home">
+        <img src="assets/eit-nlp.png" width="509" height="165" alt="EIT-NLP">
+        <span class="brand-project" lang="en">
+          <span class="brand-name"><span>Live</span>thinker</span>
+          <span class="brand-tagline">Real-Time Multimodal Reasoning</span>
+        </span>
+      </a>
+      <nav class="header-nav" aria-label="站点导航" data-en-label="Site navigation"><a href="blog/index.html" data-page><span data-en="Method notes">方法笔记</span></a></nav>
+      <div class="language-switch" role="group" aria-label="文章语言" data-en-label="Article language" data-enhance hidden>
+        <button type="button" data-lang="zh" lang="zh-CN" aria-pressed="true" aria-label="切换为中文">中文</button>
+        <span aria-hidden="true">/</span>
+        <button type="button" data-lang="en" lang="en" aria-pressed="false" aria-label="Switch to English">EN</button>
+      </div>
+    </div>
+  </header>
+  <main class="page-width" id="main">
+    <header class="article-header">
+      <div class="breadcrumb"><a href="#top">Livethinker</a><span aria-hidden="true">/</span><span data-en="Technical blog">技术博客</span></div>
+      <h1 id="article-title" data-en="Livethinker: Real-Time Multimodal Reasoning">Livethinker：实时多模态推理</h1>
+      <p class="article-tagline" data-en="Reasoning as speech and video arrive, revising decisions and choosing when to reply or call a tool">边听边看，随新线索修正判断，在合适的时机回答或调用工具</p>
+      <div class="resource-links">
+        <a href="livethinker.pdf" target="_blank" rel="noopener"><span data-en="Paper (PDF)">论文（PDF）</span> <span aria-hidden="true">↗</span></a>
+        <a href="#demos"><span data-en="Demos">观看演示</span> <span aria-hidden="true">↓</span></a>
+        <a href="#results"><span data-en="Results">评测结果</span> <span aria-hidden="true">↓</span></a>
+      </div>
+    </header>
+    <div class="article-layout">
+      <aside class="sidebar">
+        <dl class="metadata">
+          <div><dt data-en="Page updated">页面更新</dt><dd><time datetime="2026-12-22" data-en="December 22, 2026">2026 年 12 月 22 日</time></dd></div>
+          <div><dt data-en="Category">分类</dt><dd class="meta-category" data-en="Real-time multimodal reasoning">实时多模态推理</dd></div>
+        </dl>
+        <details class="toc" open>
+          <summary data-en="In this article">本文目录</summary>
+          <nav aria-label="文章目录" data-en-label="Article contents">
+            <ol>
+              <li><a href="#intro"><span data-en="Motivation">研究动机</span></a></li>
+              <li><a href="#model-capabilities"><span data-en="Model capabilities">模型能力</span></a></li>
+              <li>
+                <a href="#demos"><span data-en="Demos">交互演示</span></a>
+                <ol>
+                  <li><a href="#capabilities"><span data-en="Video narration">视频描述</span></a></li>
+                  <li><a href="#proactive"><span data-en="Proactive alerts">主动提醒</span></a></li>
+                  <li><a href="#speech-reasoning"><span data-en="One or more speakers">单人和多人语音推理</span></a></li>
+                  <li><a href="#pauses"><span data-en="Pauses and revisions">停顿与补充信息</span></a></li>
+                  <li><a href="#tool-use"><span data-en="Streaming tool calls">流式工具调用</span></a></li>
+                </ol>
+              </li>
+              <li>
+                <a href="#research"><span data-en="Model architecture">模型架构</span></a>
+                <ol>
+                  <li><a href="#chunks"><span data-en="Reasoning and replies">逐块推理与回答</span></a></li>
+                  <li><a href="#timeline"><span data-en="Two-turn timeline">两轮交互时间线</span></a></li>
+                  <li><a href="#attention"><span data-en="Streaming attention">流式注意力掩码</span></a></li>
+                  <li><a href="#positions"><span data-en="Multimodal positions">多模态位置编码</span></a></li>
+                </ol>
+              </li>
+              <li>
+                <a href="#training"><span data-en="Data and training">数据与训练</span></a>
+                <ol>
+                  <li><a href="#speech-data"><span data-en="Speech reasoning">语音推理</span></a></li>
+                  <li><a href="#av-data"><span data-en="Audiovisual reasoning">视听推理</span></a></li>
+                  <li><a href="#tool-data"><span data-en="Tool use">工具调用</span></a></li>
+                  <li><a href="#training-objective"><span data-en="Supervised fine-tuning">逐块监督微调</span></a></li>
+                </ol>
+              </li>
+              <li><a href="#deployment"><span data-en="Inference and deployment">并行推理与部署</span></a></li>
+              <li>
+                <a href="#results"><span data-en="Evaluation">评测结果</span></a>
+                <ol>
+                  <li><a href="#comparison"><span data-en="Gains by task">逐块推理的增幅</span></a></li>
+                  <li><a href="#bench-speech"><span data-en="Speech accuracy">语音推理准确率</span></a></li>
+                  <li><a href="#bench-av"><span data-en="Audiovisual accuracy">视听推理准确率</span></a></li>
+                  <li><a href="#streamingbench"><span data-en="StreamingBench">StreamingBench</span></a></li>
+                </ol>
+              </li>
+              <li><a href="#future"><span data-en="Future work">后续研究</span></a></li>
+              <li><a href="#paper"><span data-en="Paper and authors">论文与作者</span></a></li>
+            </ol>
+          </nav>
+        </details>
+      </aside>
+      <article class="article" id="article" aria-labelledby="article-title" tabindex="-1">
+        <section id="intro" aria-labelledby="heading-intro" class="article-intro">
+          <h2 id="heading-intro" data-en="Why reason as input arrives?">为什么要边感知边推理？</h2>
+          <p><span data-en="Figure 1 traces two paths from turn-based language models. The upper path develops ">从最初的一问一答出发，大语言模型沿着图 1 所示的两条路径发展。上方的路径侧重</span><strong data-en="deep intelligence">深度智能</strong><span data-en=". Explicit reasoning helps a model break down a complex problem, check intermediate results and revise a proposed solution. Agents can then plan a sequence of actions, choose tools and adjust their plans based on feedback.">（Deep Intelligence）。通过显式推理，模型可以拆解复杂问题、核对中间结果并修正方案。有了这些能力，智能体就能规划多步任务、选择合适的工具，并根据执行结果调整后续行动。</span></p>
+          <p><span data-en="The lower path develops ">下方的路径侧重</span><strong data-en="real-time intelligence">实时智能</strong><span data-en=". Full-duplex interaction lets an assistant keep listening and watching while it speaks. It can pick up a new instruction mid-answer or adjust a description as the scene changes. Some systems use a low-latency model to sustain the conversation while a separate model handles complex reasoning in the background.">（Real-Time Intelligence）。通过全双工交互，助手在说话时仍能接收语音和画面。它可以在回答时听取用户补充的要求，也可以在解说时根据画面的变化调整讲解内容。有些系统用低延迟模型维持对话，同时让另一个模型在后台处理复杂推理。</span></p>
+          <p><span data-en="Livethinker connects these two paths with what we call ">图 1 中央的</span><strong data-en="real-time reasoning">实时推理</strong><span data-en=", shown at the center of Figure 1. Can the same model that handles the conversation reason as it listens and watches, then use its conclusions to decide when to respond or act? Speech and visual events unfold at the pace of the physical world. A model can often reason through several steps in the time it takes a person to finish a sentence. The evidence for an intermediate step may arrive well before the model has enough information to answer.">（Real-Time Reasoning）把两条路径连接起来。我们想知道，负责交互的模型本身能否在听和看的同时推理，并据此决定何时回应或行动？语音和画面按现实世界的节奏展开，用户一句话还没说完，模型往往就能完成几步推理。关键在于，支持中间判断的线索往往在模型能够给出最终答案之前就已出现。</span></p>
+          <p data-en="For example, a traveler points the camera at a station clock and departure board. The assistant can already calculate the time left before departure. When the traveler mentions how long it takes to walk to the platform, the assistant can judge whether they can catch the train and start looking for alternatives if necessary.">例如，旅客把镜头对准车站的时钟和列车时刻表，助手就能算出离发车还有多久。旅客接着说出步行到站台需要的时间，助手就能判断是否赶得上这班车。一旦确认赶不上，它就可以开始查询其他车次。</p>
+          <p><span data-en="The central challenge is balancing ">要在有限的输入时间内完成推理，难点在于兼顾</span><strong data-en="reasoning depth and response latency">推理深度与响应延迟</strong><span data-en=". Starting too early can mean revisiting tentative conclusions as new evidence arrives. Starting too late leaves more work after the input ends, delaying the response. Livethinker must decide when there is enough evidence to begin reasoning, how far to reason in the time left and when it can answer or call a tool.">。开始得太早，模型可能因证据不足而反复修正判断。开始得太晚，输入结束后剩下的每一步推理都会延长用户的等待时间。随着新线索不断出现，Livethinker 需要判断何时可以开始推理、在剩余时间里能推到哪一步，以及何时有足够的依据回答或调用工具。</span></p>
+          <figure class="article-figure">
+            <a href="assets/figures/real-time-reasoning.webp" target="_blank" rel="noopener" aria-label="放大图 1。从轮流问答出发，上方路径通过推理支持规划和工具调用，下方路径通过全双工交互支持边说边感知。中间的 Livethinker 在听和看的同时推理，用已有线索指导实时交互。" data-en-label="Enlarge Figure 1. From turn-based dialogue, the upper path leads through reasoning to planning and tool use. The lower path leads through full-duplex interaction to perceiving while speaking. In the middle, Livethinker reasons while listening and watching to guide real-time responses.">
+              <img src="assets/figures/real-time-reasoning.webp" width="2401" height="759" fetchpriority="high" decoding="async" alt="从轮流问答出发，上方路径通过推理支持规划和工具调用，下方路径通过全双工交互支持边说边感知。中间的 Livethinker 在听和看的同时推理，用已有线索指导实时交互。" data-en-alt="From turn-based dialogue, the upper path leads through reasoning to planning and tool use. The lower path leads through full-duplex interaction to perceiving while speaking. In the middle, Livethinker reasons while listening and watching to guide real-time responses.">
+            </a>
+            <figcaption><span data-en="Figure 1 · Real-time reasoning. As speech and video unfold, Livethinker reasons from partial evidence, revises its conclusions and decides when to respond or act.">图 1 · 实时推理。Livethinker 在接收语音和视频的同时，根据已有线索推理，随新信息修正判断，决定何时回应或行动。</span> <a href="livethinker.pdf#page=2" target="_blank" rel="noopener"><span data-en="Paper, p. 2">论文第 2 页</span> <span aria-hidden="true">↗</span></a></figcaption>
+          </figure>
+          <p data-en="We post-trained 3B, 7B and 30B-A3B models from the Qwen-Omni family on 300,000 examples. Across six speech tasks in LivethinkerBench, streaming reasoning improved accuracy over direct answers by an average of 2.55 percentage points at 3B and 1.80 at 7B.">我们在 30 万条样本上对 Qwen-Omni 系列的 3B、7B 和 30B-A3B 模型进行后训练。在 LivethinkerBench 的六项语音任务上，与各自的直接回答模式相比，逐块推理让 3B 和 7B 模型的准确率平均提高了 2.55 和 1.80 个百分点。</p>
+          <p class="source-line"><a href="livethinker.pdf#page=1" target="_blank" rel="noopener"><span data-en="Paper §1 · Introduction">论文第 1 节 · 引言</span> <span aria-hidden="true">↗</span></a> · <a href="livethinker.pdf#page=4" target="_blank" rel="noopener"><span data-en="Paper §2 · Related work">论文第 2 节 · 相关工作</span> <span aria-hidden="true">↗</span></a> · <a href="#comparison"><span data-en="Compare the results by task">查看各项任务的提升</span> <span aria-hidden="true">↓</span></a></p>
+        </section>
+
+        <section id="model-capabilities" aria-labelledby="heading-model-capabilities">
+          <h2 id="heading-model-capabilities" data-en="What Livethinker can do in real time">Livethinker 的实时交互能力</h2>
+          <p><strong data-en="Reasoning during speech and revising a decision.">边听边推理，随新信息修正判断。</strong> <span data-en="A passenger’s bus leaves at 9:00. A ten-minute walk puts departure at 8:50. When the passenger corrects the walk to fifteen minutes, Livethinker revises the estimate and answers “8:45” when asked when to leave.">用户说要赶 9 点的公交车，走到车站需要 10 分钟。Livethinker 先算出 8:50 出门。听到用户改口说“要走 15 分钟”，模型随即修正判断，等用户问“几点出门”时回答“8:45”。</span></p>
+          <p><strong data-en="Calling tools while the user is still speaking.">在用户说话时调用工具。</strong> <span data-en="As soon as the user specifies Paris to Lyon on May 5, Livethinker can search for outbound trains. When the user adds “back two days later,” it works out the return date and searches for trains from Lyon to Paris on May 7.">听到“5 月 5 日从巴黎到里昂”，Livethinker 就能发起去程车次查询。用户接着说“两天后返回”，模型据此算出返程日期，再查询 5 月 7 日从里昂回巴黎的车次。</span></p>
+          <p><strong data-en="Tracking events, sending alerts and narrating live video.">跟踪画面变化，按需提醒或连续解说。</strong> <span data-en="Route 12 stops and leaves, Route 7 arrives, then Route 12 returns. Asked to count distinct routes, Livethinker remembers the first bus and answers “two.” Asked to flag Route 7, it speaks as that bus arrives. Asked to narrate, it describes each arrival and departure in turn.">同一段视频里，12 路公交车进站后驶离，7 路进站，随后 12 路再次出现。用户问“一共出现了几条线路”，Livethinker 记得 12 路已经来过，回答“两条”。用户要求“7 路到了提醒我”，模型就在 7 路进站时主动提醒。用户要求实时解说，模型则依次描述每次进站和离站。</span></p>
+          <figure class="article-figure">
+            <a href="assets/figures/livethinker-capabilities.webp" target="_blank" rel="noopener" aria-label="放大图 2。语音示例展示出门时间的修正和分两次查询往返车次。视频示例对照公交线路计数、到站提醒和逐段解说。" data-en-label="Enlarge Figure 2. The model revises a departure time and splits a train search into two calls. The same bus video supports counting, an arrival alert or narration.">
+              <img src="assets/figures/livethinker-capabilities.webp" width="3200" height="2692" loading="lazy" decoding="async" alt="语音示例展示出门时间的修正和分两次查询往返车次。视频示例对照公交线路计数、到站提醒和逐段解说。" data-en-alt="The model revises a departure time and splits a train search into two calls. The same bus video supports counting, an arrival alert or narration.">
+            </a>
+            <figcaption><span data-en="Figure 2 · Livethinker can revise its reasoning and call tools during speech (a). In video (b), it can track events, issue alerts or narrate as the scene changes. Shading marks where reasoning overlaps with the next input.">图 2 · Livethinker 的实时交互能力。语音流中，模型能修正推理并提前调用工具。视频流中，模型能跟踪事件、主动提醒或连续解说。阴影表示推理与下一段输入重叠的时段。</span> <a href="livethinker.pdf#page=3" target="_blank" rel="noopener"><span data-en="Paper, p. 3">论文第 3 页</span> <span aria-hidden="true">↗</span></a></figcaption>
+          </figure>
+          <p class="source-line"><a href="#demos"><span data-en="Watch the demos">观看演示</span> <span aria-hidden="true">↓</span></a> · <a href="#research"><span data-en="Model architecture">模型架构</span> <span aria-hidden="true">↓</span></a></p>
+        </section>
+
+        <section id="demos" aria-labelledby="heading-demos">
+          <h2 id="heading-demos" data-en="Demos">交互演示</h2>
+          <p data-en="Seven recordings cover five kinds of interaction. Use the arrows above the video narration and speech reasoning players to switch recordings. The timestamps below each video jump to key decisions.">七段录屏展示了五类交互。视频描述和语音推理各有两段，可用播放器上方的箭头切换。点击视频下方的时间戳，能直接看到模型做出判断的时刻。</p>
+          <section id="capabilities" aria-labelledby="heading-capabilities">
+            <h3 id="heading-capabilities" data-en="Describing the video as it unfolds">随镜头变化的视频描述</h3>
+            <p data-en="The camera moves from the Rome skyline to the Colosseum’s arches, then inside the arena. The model adds a new line of Chinese description as each view comes into frame.">镜头从罗马全景转向斗兽场的外墙，再进入场内。随着画面变化，模型逐句写下对眼前场景的中文描述。</p>
+            <div class="media-figure media-carousel" data-media-carousel role="group" aria-label="视频描述录屏" data-en-label="Video description recordings">
+              <div class="media-label media-carousel-header">
+                <div class="media-label-main">
+                  <div class="media-carousel-toolbar" data-enhance hidden>
+                    <div class="media-carousel-controls">
+                      <button type="button" class="media-carousel-button" data-carousel-previous aria-controls="demo-video-description-timeline demo-video-description" aria-label="上一段视频描述" data-en-label="Previous video description"><span aria-hidden="true">←</span></button>
+                      <button type="button" class="media-carousel-button" data-carousel-next aria-controls="demo-video-description-timeline demo-video-description" aria-label="下一段视频描述" data-en-label="Next video description"><span aria-hidden="true">→</span></button>
+                    </div>
+                    <span class="media-slide-count" aria-live="polite" aria-atomic="true"><span class="visually-hidden" data-en="Current recording">当前录屏</span> <span data-carousel-count>1 / 2</span></span>
+                  </div>
+                  <span data-en="Video description (silent)">视频流式描述</span>
+                </div>
+                <span class="media-count" aria-hidden="true">01–02 / 07</span>
+              </div>
+              <figure id="demo-video-description-timeline" class="media-slide" data-recording data-media-slide>
+                <div class="media-shell">
+                  <video controls playsinline preload="none" poster="assets/posters/video-description-timeline.jpg" width="2586" height="1010" aria-label="带时间戳的视频描述" data-en-label="Timestamped video description">
+                    <source src="assets/videos/video-description-timeline-portrait.mp4" type="video/mp4" media="(max-width: 640px) and (orientation: portrait)" data-poster="assets/posters/video-description-timeline-portrait.jpg" data-width="1072" data-height="1728">
+                    <source src="assets/videos/video-description-timeline.mp4" type="video/mp4">
+                    <a href="assets/videos/video-description-timeline.mp4" target="_blank" rel="noopener"><span data-en="Open the video">直接打开视频</span></a>
+                  </video>
+                  <p class="video-error" role="status" hidden><span data-en="The player could not load this recording.">播放器无法读取这段录屏。</span> <a href="assets/videos/video-description-timeline.mp4" target="_blank" rel="noopener"><span data-en="Open the video">直接打开视频</span></a></p>
+                </div>
+                <figcaption>
+                  <span data-en="Timestamped descriptions · The model adds a line every two seconds. At 00:34, it describes the archway, the people below and their shadows.">时间戳版 · 模型每两秒补充一条描述。镜头转入场内后，00:34 的记录提到了拱门、行人和他们的影子。</span>
+                  <span class="chapter-links" role="group" aria-label="跳转到片段" data-en-label="Jump to a moment" data-enhance hidden>
+                    <button type="button" class="chapter-button" data-seek="14"><time datetime="PT14S">00:14</time> <span data-en="Brick arch close-up">砖拱特写</span></button>
+                    <button type="button" class="chapter-button" data-seek="34"><time datetime="PT34S">00:34</time> <span data-en="Entering the arena">转入场内</span></button>
+                  </span>
+                </figcaption>
+              </figure>
+              <figure id="demo-video-description" class="media-slide" data-recording data-media-slide>
+                <div class="media-shell">
+                  <video controls playsinline preload="none" poster="assets/posters/video-description.jpg" width="2496" height="544" aria-label="带下划线的视频流式描述" data-en-label="Streaming video description with underlining">
+                    <source src="assets/videos/video-description-portrait.mp4" type="video/mp4" media="(max-width: 640px) and (orientation: portrait)" data-poster="assets/posters/video-description-portrait.jpg" data-width="1152" data-height="1220">
+                    <source src="assets/videos/video-description.mp4" type="video/mp4">
+                    <a href="assets/videos/video-description.mp4" target="_blank" rel="noopener"><span data-en="Open the video">直接打开视频</span></a>
+                  </video>
+                  <p class="video-error" role="status" hidden><span data-en="The player could not load this recording.">播放器无法读取这段录屏。</span> <a href="assets/videos/video-description.mp4" target="_blank" rel="noopener"><span data-en="Open the video">直接打开视频</span></a></p>
+                </div>
+                <figcaption>
+                  <span data-en="Continuous text · Underlining marks the newest words. Compare them with the frame to see when the model picks out the arches, stands and ruins inside the arena.">连续文本版 · 下划线标出刚生成的文字，可以对照当时的画面查看模型何时提到拱廊、看台和场内遗迹。</span>
+                  <span class="chapter-links" role="group" aria-label="跳转到片段" data-en-label="Jump to a moment" data-enhance hidden>
+                    <button type="button" class="chapter-button" data-seek="12"><time datetime="PT12S">00:12</time> <span data-en="Exterior arches">外墙拱廊</span></button>
+                    <button type="button" class="chapter-button" data-seek="39"><time datetime="PT39S">00:39</time> <span data-en="Inside the arena">俯看场内</span></button>
+                  </span>
+                </figcaption>
+              </figure>
+            </div>
+          </section>
+
+          <section id="proactive" aria-labelledby="heading-proactive">
+            <h3 id="heading-proactive" data-en="Alerts when an action is complete">动作完成时的主动提醒</h3>
+            <p data-en="After a single spoken question, the model keeps watching. A man in a cap slips behind the stage curtain, and the show replays the moment twice.">用户只在开头提问一次，模型随后持续观察画面。一名戴帽子的男子掀开幕布走到幕后，节目又回放了两次这一幕。</p>
+            <figure id="demo-proactive" class="media-figure" data-recording>
+              <div class="media-label">
+                <span data-en="Proactive alerts (silent)">主动提醒</span><span class="media-count" aria-hidden="true">03 / 07</span>
+              </div>
+              <div class="media-shell">
+                <video controls playsinline preload="none" poster="assets/posters/proactive.jpg" width="2550" height="1194" aria-label="动作完成时的主动提醒" data-en-label="Proactive alerts when an action is complete">
+                  <source src="assets/videos/proactive-portrait.mp4" type="video/mp4" media="(max-width: 640px) and (orientation: portrait)" data-poster="assets/posters/proactive-portrait.jpg" data-width="1056" data-height="1696">
+                  <source src="assets/videos/proactive.mp4" type="video/mp4">
+                  <a href="assets/videos/proactive.mp4" target="_blank" rel="noopener"><span data-en="Open the video">直接打开视频</span></a>
+                </video>
+                <p class="video-error" role="status" hidden><span data-en="The player could not load this recording.">播放器无法读取这段录屏。</span> <a href="assets/videos/proactive.mp4" target="_blank" rel="noopener"><span data-en="Open the video">直接打开视频</span></a></p>
+              </div>
+              <figcaption>
+                <span data-en="Each time the man disappears behind the curtain, the model adds a timestamped alert and updates the count.">每当男子消失在幕布后，模型就发出一条带时间戳的提示，依次标记“第一次完成”“第二次完成”和“第三次完成”。</span>
+                <span class="chapter-links" role="group" aria-label="跳转到片段" data-en-label="Jump to a moment" data-enhance hidden>
+                  <button type="button" class="chapter-button" data-seek="26"><time datetime="PT26S">00:26</time> <span data-en="First alert">第一次提醒</span></button>
+                  <button type="button" class="chapter-button" data-seek="47"><time datetime="PT47S">00:47</time> <span data-en="Second alert">第二次提醒</span></button>
+                  <button type="button" class="chapter-button" data-seek="63"><time datetime="PT1M3S">01:03</time> <span data-en="Third alert">第三次提醒</span></button>
+                </span>
+              </figcaption>
+            </figure>
+          </section>
+
+          <section id="speech-reasoning" aria-labelledby="heading-speech-reasoning">
+            <h3 id="heading-speech-reasoning" data-en="Reasoning over one or more speakers">单人叙述与多人对话推理</h3>
+            <p data-en="The airport fare depends on numbers supplied by one speaker. Scheduling a meeting depends on who said they were free and when. Both recordings show streaming and offline reasoning side by side. The left panel updates as speech arrives, and the right panel starts after the full input is available.">机场用车需要记住一个人先后给出的数字，安排会议则需要分清每位发言者的日程。两段录屏都将流式与离线推理并排展示。左侧在语音到达时逐块更新，右侧在听完整段话后开始推理。</p>
+            <div class="media-figure media-carousel" data-media-carousel role="group" aria-label="语音推理录屏" data-en-label="Speech reasoning recordings">
+              <div class="media-label media-carousel-header">
+                <div class="media-label-main">
+                  <div class="media-carousel-toolbar" data-enhance hidden>
+                    <div class="media-carousel-controls">
+                      <button type="button" class="media-carousel-button" data-carousel-previous aria-controls="demo-narration demo-multi-speaker" aria-label="上一段语音录屏" data-en-label="Previous speech recording"><span aria-hidden="true">←</span></button>
+                      <button type="button" class="media-carousel-button" data-carousel-next aria-controls="demo-narration demo-multi-speaker" aria-label="下一段语音录屏" data-en-label="Next speech recording"><span aria-hidden="true">→</span></button>
+                    </div>
+                    <span class="media-slide-count" aria-live="polite" aria-atomic="true"><span class="visually-hidden" data-en="Current recording">当前录屏</span> <span data-carousel-count>1 / 2</span></span>
+                  </div>
+                  <span data-en="Single-speaker and multi-speaker reasoning">单人叙述与多人对话</span>
+                </div>
+                <span class="media-count" aria-hidden="true">04–05 / 07</span>
+              </div>
+              <figure id="demo-narration" class="media-slide" data-recording data-media-slide>
+                <div class="media-shell">
+                  <video controls playsinline preload="none" src="assets/videos/narration.mp4" poster="assets/posters/narration.jpg" width="2034" height="1700" aria-label="单人叙述" data-en-label="Single-speaker narration">
+                    <a href="assets/videos/narration.mp4" target="_blank" rel="noopener"><span data-en="Open the video">直接打开视频</span></a>
+                  </video>
+                  <p class="video-error" role="status" hidden><span data-en="The player could not load this recording.">播放器无法读取这段录屏。</span> <a href="assets/videos/narration.mp4" target="_blank" rel="noopener"><span data-en="Open the video">直接打开视频</span></a></p>
+                </div>
+                <figcaption>
+                  <span data-en="Single-speaker narration · Two travelers leave early and six follow later. Once the seat counts and fares are known, the streaming model prices the two vehicles at 230 yuan in total.">单人叙述 · 两人先走、六人后走。听到座位数和报价后，流式模型算出分乘两种车型共需 230 元。</span>
+                  <span class="chapter-links" role="group" aria-label="跳转到片段" data-en-label="Jump to a moment" data-enhance hidden>
+                    <button type="button" class="chapter-button" data-seek="20"><time datetime="PT20S">00:20</time> <span data-en="Two departures">分批出发</span></button>
+                    <button type="button" class="chapter-button" data-seek="34"><time datetime="PT34S">00:34</time> <span data-en="Fare comparison">费用对比</span></button>
+                  </span>
+                </figcaption>
+              </figure>
+              <figure id="demo-multi-speaker" class="media-slide" data-recording data-media-slide>
+                <div class="media-shell">
+                  <video controls playsinline preload="none" src="assets/videos/multi-speaker.mp4" poster="assets/posters/multi-speaker.jpg" width="2018" height="1694" aria-label="多人对话推理" data-en-label="Multi-speaker reasoning">
+                    <a href="assets/videos/multi-speaker.mp4" target="_blank" rel="noopener"><span data-en="Open the video">直接打开视频</span></a>
+                  </video>
+                  <p class="video-error" role="status" hidden><span data-en="The player could not load this recording.">播放器无法读取这段录屏。</span> <a href="assets/videos/multi-speaker.mp4" target="_blank" rel="noopener"><span data-en="Open the video">直接打开视频</span></a></p>
+                </div>
+                <figcaption>
+                  <span data-en="Multi-speaker conversation · Chen’s call ends at 14:30 and Xu has another at 15:15. The room is also free, making 14:30–15:00 the earliest shared slot.">多人对话 · 小陈的客户电话到 14:30，小许在 15:15 还有电话。结合会议室的空档，三人最早可以在 14:30–15:00 开会。</span>
+                  <span class="chapter-links" role="group" aria-label="跳转到片段" data-en-label="Jump to a moment" data-enhance hidden>
+                    <button type="button" class="chapter-button" data-seek="24"><time datetime="PT24S">00:24</time> <span data-en="Who is speaking?">区分说话人</span></button>
+                    <button type="button" class="chapter-button" data-seek="61"><time datetime="PT1M1S">01:01</time> <span data-en="Meeting time">确定会议时间</span></button>
+                  </span>
+                </figcaption>
+              </figure>
+            </div>
+          </section>
+
+          <section id="pauses" aria-labelledby="heading-pauses">
+            <h3 id="heading-pauses" data-en="New information after a pause">停顿之后的补充信息</h3>
+            <p data-en="A traveler needs to catch a 9:20 train. After pausing, they add rush-hour traffic and time to pick up a suitcase. The streaming calculation revises the departure time and works back to the alarm.">用户要赶 9:20 的火车。短暂停顿后，又补充了早高峰和下楼取箱子的时间。看左侧如何根据新条件修正出门时间，最后给出闹钟时间。</p>
+            <figure id="demo-input-pause" class="media-figure" data-recording>
+              <div class="media-label">
+                <span data-en="Pauses in speech">输入停顿</span><span class="media-count" aria-hidden="true">06 / 07</span>
+              </div>
+              <div class="media-shell">
+                <video controls playsinline preload="none" src="assets/videos/input-pause.mp4" poster="assets/posters/input-pause.jpg" width="2034" height="1700" aria-label="输入停顿" data-en-label="Pauses in speech">
+                  <a href="assets/videos/input-pause.mp4" target="_blank" rel="noopener"><span data-en="Open the video">直接打开视频</span></a>
+                </video>
+                <p class="video-error" role="status" hidden><span data-en="The player could not load this recording.">播放器无法读取这段录屏。</span> <a href="assets/videos/input-pause.mp4" target="_blank" rel="noopener"><span data-en="Open the video">直接打开视频</span></a></p>
+              </div>
+              <figcaption>
+                <span data-en="After traffic and a suitcase pickup are accounted for, the streaming answer sets the alarm for 08:05, departure for 08:15 and arrival at the station for 09:00.">说话人补充了堵车和取箱子的时间。流式一栏最后给出 08:05 提醒、08:15 出门、09:00 到站的安排。</span>
+                <span class="chapter-links" role="group" aria-label="跳转到片段" data-en-label="Jump to a moment" data-enhance hidden>
+                  <button type="button" class="chapter-button" data-seek="21"><time datetime="PT21S">00:21</time> <span data-en="Traffic update">补充路况</span></button>
+                  <button type="button" class="chapter-button" data-seek="43"><time datetime="PT43S">00:43</time> <span data-en="Departure and alarm">出门与提醒时间</span></button>
+                </span>
+              </figcaption>
+            </figure>
+          </section>
+
+          <section id="tool-use" aria-labelledby="heading-tool-use">
+            <h3 id="heading-tool-use" data-en="Calling tools while listening">边听边调用工具</h3>
+            <p data-en="A traveler describes a trip to Hangzhou. The streaming model issues a weather search first, then train and hotel searches as it hears the departure window and budget. The offline model groups its searches after the speaker finishes.">用户分步说明杭州行程。流式模型先发出天气查询，听到出发时段和住宿预算后，再查询高铁与酒店。右侧展示离线模型集中发起查询的过程。</p>
+            <figure id="demo-tool-call" class="media-figure" data-recording>
+              <div class="media-label">
+                <span data-en="Tool calling">工具调用</span><span class="media-count" aria-hidden="true">07 / 07</span>
+              </div>
+              <div class="media-shell">
+                <video controls playsinline preload="none" src="assets/videos/tool-call.mp4" poster="assets/posters/tool-call.jpg" width="2034" height="1700" aria-label="工具调用" data-en-label="Tool calling">
+                  <a href="assets/videos/tool-call.mp4" target="_blank" rel="noopener"><span data-en="Open the video">直接打开视频</span></a>
+                </video>
+                <p class="video-error" role="status" hidden><span data-en="The player could not load this recording.">播放器无法读取这段录屏。</span> <a href="assets/videos/tool-call.mp4" target="_blank" rel="noopener"><span data-en="Open the video">直接打开视频</span></a></p>
+              </div>
+              <figcaption>
+                <span data-en="The weather search appears before the request ends. Later train and hotel details supply the arguments for further searches.">第一条天气查询出现在输入结束之前。随后，车次和住宿条件陆续齐备，模型继续发出对应的查询。</span>
+                <span class="chapter-links" role="group" aria-label="跳转到片段" data-en-label="Jump to a moment" data-enhance hidden>
+                  <button type="button" class="chapter-button" data-seek="13"><time datetime="PT13S">00:13</time> <span data-en="Weather search">天气查询</span></button>
+                  <button type="button" class="chapter-button" data-seek="44"><time datetime="PT44S">00:44</time> <span data-en="Search results">汇总查询结果</span></button>
+                </span>
+              </figcaption>
+            </figure>
+            <aside class="technical-note">
+              <p data-en="This recording shows when the model issues calls. Figure 3 in the paper also illustrates a reply based on a returned result. Future work will study how to act on results as parallel requests finish and discard outdated results.">这段录屏展示了模型何时发起工具调用。论文图 3 还给出了等待工具返回后再作答的例子。多项查询并行时，如何根据陆续返回的结果继续决策、舍弃过时结果，是下一步的研究方向。</p>
+              <p class="source-line"><a href="#tool-data"><span data-en="How tool-use training examples are built">工具调用训练样本如何合成</span> <span aria-hidden="true">↓</span></a> · <a href="livethinker.pdf#page=21" target="_blank" rel="noopener"><span data-en="Paper §11 · Future work">论文第 11 节 · 后续工作</span> <span aria-hidden="true">↗</span></a></p>
+            </aside>
+          </section>
+        </section>
+
+        <section id="research" aria-labelledby="heading-research">
+          <h2 id="heading-research" data-en="Reasoning over incoming chunks">逐块推理与模型架构</h2>
+          <p data-en="In Figure 2, the arrival of Route 7 changes the route count and also satisfies the alert request. The two tasks share the same evidence but call for replies at different times. Livethinker handles this by pairing each input chunk with a reasoning update and a separate reply.">图 2 中，7 路进站的画面既改变了线路计数，也满足了到站提醒的条件。面对同一条线索，计数任务还要继续观察，提醒任务却需要立即回应。为此，Livethinker 把每段输入对应的推理更新和对外回复分开表示。</p>
+          <h3 id="chunks" data-en="One input chunk, two kinds of output">一段输入，两种输出</h3>
+          <p data-en="Livethinker groups speech and video into one-second chunks in arrival order. At each boundary, a single autoregressive decoder first decides whether to update its reasoning and then whether to reply. Every token generated for that chunk uses the same input prefix.">Livethinker 把语音和视频按到达顺序切成一秒一块。同一个自回归解码器在每块结束时先决定是否更新推理，再决定是否对外回答。生成这一块的全部词元时，它能看到的输入范围保持不变。</p>
+          <ul class="core-points">
+            <li><strong><span class="math-label">x<sub>t</sub></span><span aria-hidden="true"> · </span><span data-en="Input">输入</span></strong> <span data-en="A chunk contains the speech and frames that arrive in one interval. Encoding the next chunk can overlap with decoding the current output.">收集这个时间段内到达的语音和画面。模型可以在生成上一块输出时开始编码下一块输入。</span></li>
+            <li><strong><span class="math-label">r<sub>t</sub></span><span aria-hidden="true"> · </span><span data-en="Reasoning">推理</span></strong> <span data-en="In thinking mode, the model can record an inference when the current prefix supports it, or skip the update. Direct mode leaves this stream empty.">在思考模式下，当前输入支持新的判断时，模型可以记下一步推理。没有新线索时可以跳过。直接回答模式省略这一步。</span></li>
+            <li><strong><span class="math-label">y<sub>t</sub></span><span aria-hidden="true"> · </span><span data-en="Reply">回答</span></strong> <span data-en="The model can use the current inference to reply, or leave the reply empty. Concatenating these outputs in time order gives the user-facing answer.">模型可以利用本块的推理生成回答，也可以继续等待。按时间拼接各块的回复，就是用户看到的完整回答。</span></li>
+          </ul>
+          <h3 id="timeline" data-en="How input and reasoning overlap across two turns">两轮交互中，输入与推理如何重叠？</h3>
+          <p data-en="In Figure 3, the user stops speaking at 4 seconds while video continues. After calling a tool, the model can still update its reasoning from incoming frames. It starts answering when the result arrives at 8 seconds. Frames received during the reply, from 8 to 10 seconds, join the next turn. Its first reasoning block, t9, can use both those frames and the completed reply.">图 3 中，用户在第 4 秒停止说话，视频仍在继续。模型发起工具调用后，还能根据后续画面更新判断。第 8 秒工具返回结果，模型开始回答。回答期间（第 8 至 10 秒）到达的画面归入下一轮，第二轮的第一个推理块 t9 可以同时使用这些画面和上一轮的完整回答。</p>
+          <figure class="article-figure">
+            <a href="assets/figures/streaming-timeline.webp" target="_blank" rel="noopener" aria-label="放大图 3。两轮交互的时间线。第一轮在 t4 发起工具调用，第 8 秒收到结果并开始回答。第二轮到第 16 秒直接回答。" data-en-label="Enlarge Figure 3. Two turns on one timeline. Block t4 triggers a tool call. Its result arrives at 8 seconds. The second reply starts at 16 seconds without a call.">
+              <img src="assets/figures/streaming-timeline.webp" width="3000" height="1714" loading="lazy" decoding="async" alt="两轮交互的时间线。第一轮在 t4 发起工具调用，第 8 秒收到结果并开始回答。第二轮到第 16 秒直接回答。" data-en-alt="Two turns on one timeline. Block t4 triggers a tool call. Its result arrives at 8 seconds. The second reply starts at 16 seconds without a call.">
+            </a>
+            <figcaption><span data-en="Figure 3 · Temporal alignment across two turns. Blocks t1–t14 are reasoning updates. In the first turn, t4 triggers a tool call and the result arrives at 8 seconds. In the second, the model replies at 16 seconds after t14 without calling a tool.">图 3 · 两轮交互中的时间对齐。t1 至 t14 表示连续的推理更新。第一轮中，t4 触发调用，模型在第 8 秒收到结果后回答。第二轮在 t14 之后、第 16 秒直接回答。</span> <a href="livethinker.pdf#page=6" target="_blank" rel="noopener"><span data-en="Paper, p. 6">论文第 6 页</span> <span aria-hidden="true">↗</span></a></figcaption>
+          </figure>
+          <h3 id="attention" data-en="Streaming attention">流式注意力掩码</h3>
+          <p data-en="Training uses a complete dialogue. If all inputs precede the outputs, a standard causal mask exposes later inputs to earlier decisions. The streaming mask restricts each reasoning update and reply to the observations available at that point and the preceding outputs. The second update cannot use the third input even if it has already been encoded.">训练时，整段对话已经就绪。如果把全部输入放在输出之前，普通因果掩码会让模型提前读到后面的内容。流式掩码把每个推理块和回答限制在当时可见的输入和已经生成的输出上。即使第三块输入已经编码完毕，第二块的推理也不能使用它。</p>
+          <figure class="article-figure">
+            <a href="assets/figures/streaming-mask.webp" target="_blank" rel="noopener" aria-label="放大图 4。单轮掩码限制推理可读取的输入。多轮掩码区分上一轮的输入、回答和中间推理。" data-en-label="Enlarge Figure 4. The single-turn mask hides future inputs. The multi-turn mask distinguishes earlier inputs and replies from intermediate reasoning.">
+              <img src="assets/figures/streaming-mask.webp" width="2600" height="1300" loading="lazy" decoding="async" alt="单轮掩码限制推理可读取的输入。多轮掩码区分上一轮的输入、回答和中间推理。" data-en-alt="The single-turn mask hides future inputs. The multi-turn mask distinguishes earlier inputs and replies from intermediate reasoning.">
+            </a>
+            <figcaption><span data-en="Figure 4 · Streaming attention. In (a), r₂ can use x₁, x₂ and r₁, while x₃ is still masked. In (b), the second turn inherits the first turn’s inputs and reply. The encoder masks the earlier reasoning when reading new input.">图 4 · 流式注意力掩码。左图中，r₂ 能读取 x₁、x₂ 和 r₁，斜线区域的 x₃ 尚不可见。右图中，第二轮共享首轮的输入和完整回答，在编码新输入时屏蔽首轮的推理。</span> <a href="livethinker.pdf#page=7" target="_blank" rel="noopener"><span data-en="Paper, p. 7">论文第 7 页</span> <span aria-hidden="true">↗</span></a></figcaption>
+          </figure>
+          <h3 id="positions" data-en="Position IDs across turns and modalities">跨轮位置编号与音视频对齐</h3>
+          <p data-en="Input and generated tokens have separate position counters. The reply follows the reasoning, and both streams begin the next turn just after that reply. Qwen2.5-Omni’s time-aligned rotary position encoding (TMRoPE) uses 40 ms steps. Patches in the same frame share a temporal ID but have distinct spatial coordinates.">输入和生成内容分别计数。回答接在推理之后，下一轮的输入和推理都从上轮回答的末尾接续。音视频沿用 Qwen2.5-Omni 的时间对齐旋转位置编码（TMRoPE），以 40 毫秒为一个时间步，同一帧的图像块共享时间编号，行列坐标各不相同。</p>
+          <figure class="article-figure">
+            <a href="assets/figures/multimodal-positions.webp" target="_blank" rel="noopener" aria-label="放大图 5。第二轮的输入和推理从位置 6 开始。第 1 秒的音频特征与右下角图像块共享时间编号 25。" data-en-label="Enlarge Figure 5. Input and reasoning in turn two start at position 6. The audio feature and lower-right video patch at one second share time ID 25.">
+              <img src="assets/figures/multimodal-positions.webp" width="2600" height="1268" loading="lazy" decoding="async" alt="第二轮的输入和推理从位置 6 开始。第 1 秒的音频特征与右下角图像块共享时间编号 25。" data-en-alt="Input and reasoning in turn two start at position 6. The audio feature and lower-right video patch at one second share time ID 25.">
+            </a>
+            <figcaption><span data-en="Figure 5 · The first answer ends at position 5, so both streams start the next turn at 6. At one second, the audio feature has IDs (25, 25, 25) and the lower-right video patch has IDs (25, 1, 1).">图 5 · 首轮回答在位置 5 结束，第二轮的输入与推理都从 6 开始。第 1 秒，音频特征的位置是 (25, 25, 25)，右下角图像块的位置是 (25, 1, 1)。</span> <a href="livethinker.pdf#page=8" target="_blank" rel="noopener"><span data-en="Paper, p. 8">论文第 8 页</span> <span aria-hidden="true">↗</span></a></figcaption>
+          </figure>
+          <p class="source-line"><a href="livethinker.pdf#page=5" target="_blank" rel="noopener"><span data-en="Paper §§3–4 · Paradigm and architecture">论文第 3–4 节 · 范式与架构</span> <span aria-hidden="true">↗</span></a> · <a href="blog/index.html#position-ids" data-page><span data-en="Position ID notes">位置编码笔记</span> <span aria-hidden="true">→</span></a></p>
+        </section>
+
+        <section id="training" aria-labelledby="heading-training">
+          <h2 id="heading-training" data-en="Data construction and chunk-level training">数据构建与逐块训练</h2>
+          <p data-en="The 300,000 post-training examples span speech reasoning, video reasoning, dialogue, video description and streaming tool calls. For the three reasoning pipelines below, we check what evidence was available at the time of each inference, reply or tool call.">30 万条后训练样本覆盖语音推理、视频推理、对话、视频描述和流式工具调用。构建推理样本时，我们分别检查语音、视听和工具调用三类任务。每次更新判断、给出回答或发起调用，都需要找到当时已经出现的依据。</p>
+          <h3 id="speech-data" data-en="Streaming speech data">流式语音数据</h3>
+          <p data-en="A reviewed dialogue script follows two paths. A teacher reads one semantic unit at a time and decides whether to update its reasoning or skip. In parallel, speech synthesis produces the recording. Qwen3-ForcedAligner locates each unit’s final word or character so the annotation can be assigned to the first one-second boundary at or after it ends.">同一份对话脚本分两条路径处理。教师模型逐个读取语义单元，根据已经听到的内容和此前的推理决定更新或跳过。语音合成系统生成整段录音，Qwen3-ForcedAligner 把每个单元的最后一个词或字对齐到录音，再将标注放到不早于该时刻的第一个整秒边界。</p>
+          <figure class="article-figure">
+            <a href="assets/figures/speech-data.webp" target="_blank" rel="noopener" aria-label="放大图 6。语音推理数据经过任务采样、语义单元标注、语音合成、时间对齐和质检。" data-en-label="Enlarge Figure 6. Speech data construction from seed selection and semantic units to speech synthesis, alignment and review.">
+              <img src="assets/figures/speech-data.webp" width="3200" height="1800" loading="lazy" decoding="async" alt="语音推理数据经过任务采样、语义单元标注、语音合成、时间对齐和质检。" data-en-alt="Speech data construction from seed selection and semantic units to speech synthesis, alignment and review.">
+            </a>
+            <figcaption><span data-en="Figure 6 · Speech synthesis and reasoning annotations share a script. Forced alignment determines when each annotation can first appear.">图 6 · 语音合成与推理标注共用同一份脚本。强制对齐决定每条标注最早能在哪一秒出现。</span> <a href="livethinker.pdf#page=9" target="_blank" rel="noopener"><span data-en="Paper, p. 9">论文第 9 页</span> <span aria-hidden="true">↗</span></a></figcaption>
+          </figure>
+          <h3 id="av-data" data-en="Video with a spoken query">视频与口头提问</h3>
+          <p data-en="Annotators track people, actions and state changes in order, then choose the evidence span and a window for the question. The synthesized question is placed on the timeline using its actual duration. If the video ends first, the visual context stays fixed as the remaining words arrive.">先按画面出现的顺序标记人物、动作和状态变化，再选择回答所需的视频片段和提问窗口。合成问题后，按实际语音时长把它放回视频时间轴。如果最后一帧先到，模型在等待问题说完时保留已有的画面信息。</p>
+          <figure class="article-figure">
+            <a href="assets/figures/audiovisual-data.webp" target="_blank" rel="noopener" aria-label="放大图 7。视听数据流程将问题和画面放在同一时间轴上，逐块生成推理与回答。" data-en-label="Enlarge Figure 7. Audiovisual data construction places speech and frames on one timeline and pairs them with reasoning and reply targets.">
+              <img src="assets/figures/audiovisual-data.webp" width="3200" height="1800" loading="lazy" decoding="async" alt="视听数据流程将问题和画面放在同一时间轴上，逐块生成推理与回答。" data-en-alt="Audiovisual data construction places speech and frames on one timeline and pairs them with reasoning and reply targets.">
+            </a>
+            <figcaption><span data-en="Figure 7 · The teacher uses the available visual evidence and spoken words to decide when to update its reasoning and when to answer.">图 7 · 教师模型同时检查画面证据和已经听到的提问，确定更新推理与给出回答的时机。</span> <a href="livethinker.pdf#page=10" target="_blank" rel="noopener"><span data-en="Paper, p. 10">论文第 10 页</span> <span aria-hidden="true">↗</span></a></figcaption>
+          </figure>
+          <h3 id="tool-data" data-en="Streaming tool-use data">流式工具调用数据</h3>
+          <p data-en="The pipeline compiles tool definitions into JSON Schemas and splits each request into units that reconstruct it exactly. A reviewer checks the selected tool, its arguments and the timing against the information available at the moment of each call. A second review uses the full request to check whether the calls achieve the goal.">把工具定义整理成 JSON Schema，再将用户请求拆成可以按原顺序拼回全文的语义单元。每次调用都要核对当时已知的工具、参数和时机。等请求全部到达后，再检查这些调用能否共同完成任务。</p>
+          <figure class="article-figure">
+            <a href="assets/figures/agentic-data.webp" target="_blank" rel="noopener" aria-label="放大图 8。任务与工具、逐段生成的工具调用轨迹，以及单次调用和完整任务的审核流程。" data-en-label="Enlarge Figure 8. Task and tool construction, generation of a trajectory in steps and evaluation of individual calls and the full task.">
+              <img src="assets/figures/agentic-data.webp" width="3200" height="1800" loading="lazy" decoding="async" alt="任务与工具、逐段生成的工具调用轨迹，以及单次调用和完整任务的审核流程。" data-en-alt="Task and tool construction, generation of a trajectory in steps and evaluation of individual calls and the full task.">
+            </a>
+            <figcaption><span data-en="Figure 8 · With feedback enabled, the executor’s result enters the history. Otherwise the pipeline records the call without executing it.">图 8 · 开启工具反馈时，执行结果进入后续交互历史。关闭反馈时，系统只记录调用。</span> <a href="livethinker.pdf#page=11" target="_blank" rel="noopener"><span data-en="Paper, p. 11">论文第 11 页</span> <span aria-hidden="true">↗</span></a></figcaption>
+          </figure>
+          <p class="source-line"><a href="blog/index.html#validation" data-page><span data-en="Method notes · Checking tool calls">方法笔记 · 如何核验工具调用</span> <span aria-hidden="true">→</span></a></p>
+          <h3 id="training-objective" data-en="Chunk-aligned supervised fine-tuning">逐块监督微调</h3>
+          <p data-en="Each input chunk is paired with its reasoning and reply targets. Direct mode keeps the reply timing and omits the reasoning blocks. In thinking mode the first token of a block either skips the update or starts one. Training averages the losses for decisions, content and delimiters separately before combining them. A long update and a skip each contribute one decision.">训练把每块输入与该块的推理和回答配对。直接回答模式保留回答时机，省去推理块。思考模式下，块首的第一个词元决定跳过还是开始更新。训练分别计算决策、内容和边界标记的平均损失，再加权合并。这样，写一段长推理和跳过一次更新都只产生一次块首决策。</p>
+          <p class="source-line"><a href="livethinker.pdf#page=8" target="_blank" rel="noopener"><span data-en="Paper §5 · Data construction">论文第 5 节 · 数据构建</span> <span aria-hidden="true">↗</span></a> · <a href="livethinker.pdf#page=12" target="_blank" rel="noopener"><span data-en="Paper §6 · Training">论文第 6 节 · 模型训练</span> <span aria-hidden="true">↗</span></a> · <a href="blog/index.html#training" data-page><span data-en="Training format and objective">样本格式与训练目标</span> <span aria-hidden="true">→</span></a></p>
+        </section>
+
+        <section id="deployment" aria-labelledby="heading-deployment">
+          <h2 id="heading-deployment" data-en="Efficient training and parallel inference">训练加速与并行推理</h2>
+          <p data-en="The system can process the next audio and video chunk while generating text for the current one. Attention masks enforce the visibility rules during training. At inference time, separate key–value (KV) caches for inputs and generated text enforce the same limits.">在生成当前块的文字时，系统可以同时处理下一段音视频。训练时，注意力掩码规定每次预测能看到哪些输入。推理时，系统把输入和生成文本的键值（KV）缓存分开，按同样的规则读取。</p>
+          <div class="article-tabs" data-tabs>
+            <div class="tab-links" role="tablist" aria-label="训练与推理实现" data-en-label="Training and inference">
+              <a id="tab-flex-attention" href="#flex-attention" role="tab" aria-controls="flex-attention"><span data-en="FlexAttention">训练掩码</span></a>
+              <a id="tab-kv-cache" href="#kv-cache" role="tab" aria-controls="kv-cache"><span data-en="KV caches">KV 缓存并行</span></a>
+              <a id="tab-vllm-omni" href="#vllm-omni" role="tab" aria-controls="vllm-omni"><span data-en="vLLM-Omni">vLLM-Omni</span></a>
+            </div>
+            <div id="flex-attention" role="tabpanel" aria-labelledby="tab-flex-attention" tabindex="0">
+              <p data-en="During training, FlexAttention uses a BlockMask to classify attention blocks by visibility. The second reasoning step can use S₁ and S₂ and must skip S₃. The kernel applies these rules without storing a full matrix of attention scores.">训练时，FlexAttention 用 BlockMask 把注意力矩阵分成三类块。以第二步推理为例，模型能读取 S₁ 和 S₂，必须跳过 S₃。这样的计算方式无需先在显存中存下整张注意力分数矩阵。</p>
+              <figure class="article-figure">
+                <a href="assets/figures/flex-attention.webp" target="_blank" rel="noopener" aria-label="放大图 9。第二步的推理可以读取前两段输入。右图比较注意力块的三种处理方式。" data-en-label="Enlarge Figure 9. The second reasoning block can use the first two inputs. The diagram compares three ways to process attention blocks.">
+                  <img src="assets/figures/flex-attention.webp" width="3200" height="1552" loading="lazy" decoding="async" alt="第二步的推理可以读取前两段输入。右图比较注意力块的三种处理方式。" data-en-alt="The second reasoning block can use the first two inputs. The diagram compares three ways to process attention blocks.">
+                </a>
+                <figcaption><span data-en="Figure 9 · FlexAttention skips fully masked blocks, computes fully visible blocks directly and tests individual tokens only in partially visible blocks.">图 9 · FlexAttention 跳过完全遮蔽的块，直接计算完全可见的块，只在部分可见的块内逐词元应用掩码。</span> <a href="livethinker.pdf#page=14" target="_blank" rel="noopener"><span data-en="Paper, p. 14">论文第 14 页</span> <span aria-hidden="true">↗</span></a></figcaption>
+              </figure>
+            </div>
+            <div id="kv-cache" role="tabpanel" aria-labelledby="tab-kv-cache" tabindex="0">
+              <p data-en="Prefill computes reusable keys and values for new input. At each step the decoder combines the visible input cache with the text history. If prefill runs ahead, the decoder takes only the visible portion. If decoding runs ahead, it waits for the required inputs.">预填充把新输入转换为可复用的键和值。每步开始时，解码器把当前可见的输入缓存与此前的文本缓存合并。如果预填充走得更快，解码器只取本步可见的部分。如果解码走得更快，就等本步所需的输入准备好。</p>
+              <figure class="article-figure">
+                <a href="assets/figures/kv-cache-parallelism.webp" target="_blank" rel="noopener" aria-label="放大图 10。两组 KV 缓存分开保存多模态输入与生成文本，在每个时间步合并和拆分。" data-en-label="Enlarge Figure 10. Separate KV caches for multimodal inputs and generated text merge and split at each step.">
+                  <img src="assets/figures/kv-cache-parallelism.webp" width="3200" height="1215" loading="lazy" decoding="async" alt="两组 KV 缓存分开保存多模态输入与生成文本，在每个时间步合并和拆分。" data-en-alt="Separate KV caches for multimodal inputs and generated text merge and split at each step.">
+                </a>
+                <figcaption><span data-en="Figure 10 · During step 2, input prefill for S₃ overlaps with decoding R₂. The next block, R₃, is the first to use S₃.">图 10 · 第 2 步中，输入侧预填充 S₃，文本侧同时解码 R₂。到第 3 步，R₃ 才能使用 S₃。</span> <a href="livethinker.pdf#page=15" target="_blank" rel="noopener"><span data-en="Paper, p. 15">论文第 15 页</span> <span aria-hidden="true">↗</span></a></figcaption>
+              </figure>
+            </div>
+            <div id="vllm-omni" role="tabpanel" aria-labelledby="tab-vllm-omni" tabindex="0">
+              <p data-en="The current vLLM prototype reveals one sentence at a time and recomputes the prompt each round. The proposed multimodal design targets the Thinker stage of Qwen2.5-Omni. It would expose new audio and video at each reasoning boundary and reuse the cached text history.">现有原型在 vLLM 中逐句加入文本，每轮重新计算提示。论文提出的多模态方案针对 Qwen2.5-Omni 的 Thinker 阶段，计划在每个推理块结束时开放下一段音视频输入，并复用已有的文本缓存。</p>
+              <figure class="article-figure">
+                <a href="assets/figures/vllm-omni.webp" target="_blank" rel="noopener" aria-label="放大图 11。调度器逐块开放输入，模型运行器分别维护输入和输出的位置，并为每次预测设置可见范围。" data-en-label="Enlarge Figure 11. The scheduler reveals input chunks while the runner tracks input and output positions separately and sets visibility for each prediction.">
+                  <img src="assets/figures/vllm-omni.webp" width="2400" height="1216" loading="lazy" decoding="async" alt="调度器逐块开放输入，模型运行器分别维护输入和输出的位置，并为每次预测设置可见范围。" data-en-alt="The scheduler reveals input chunks while the runner tracks input and output positions separately and sets visibility for each prediction.">
+                </a>
+                <figcaption><span data-en="Figure 11 · The proposed vLLM-Omni integration appears above the text prototype. Inserting a third sentence leaves earlier output position IDs unchanged.">图 11 · 上图为 vLLM-Omni 接入方案。下图为文本原型，插入第三句后，已有输出的位置编号保持不变。</span> <a href="livethinker.pdf#page=16" target="_blank" rel="noopener"><span data-en="Paper, p. 16">论文第 16 页</span> <span aria-hidden="true">↗</span></a></figcaption>
+              </figure>
+            </div>
+          </div>
+          <p class="source-line"><a href="livethinker.pdf#page=14" target="_blank" rel="noopener"><span data-en="Paper §7 · Infrastructure and deployment">论文第 7 节 · 基础设施与部署</span> <span aria-hidden="true">↗</span></a> · <a href="blog/index.html#deployment" data-page><span data-en="Method notes · Caches and scheduling">方法笔记 · 缓存与调度</span> <span aria-hidden="true">→</span></a></p>
+        </section>
+
+        <section id="results" aria-labelledby="heading-results">
+          <h2 id="heading-results" data-en="LivethinkerBench and evaluation results">LivethinkerBench 与评测结果</h2>
+          <p data-en="Counting distinct bus routes and announcing a particular bus’s arrival require different evidence and different response timing. LivethinkerBench uses these two axes to organize 6,600 items in 14 subsets. The speech and audio track has 3,000 items and the audiovisual track has 3,600. Each track numbers its own subsets starting at S1.">同一段视频，数清公交线路和在指定车辆到站时提醒用户，需要的证据和回应时机都不同。LivethinkerBench 从这两个角度设计了 14 个子集，共 6,600 题。语音与音频任务有 3,000 题，视听任务有 3,600 题。两条评测线分别从 S1 开始编号。</p>
+          <p data-en="The paper reports accuracy on 5,500 multiple-choice items across 11 subsets. The paper gives no scores for the 1,100 open-ended audiovisual items covering response timing, response gating and continuous narration (S6–S8). The reported scores measure answer or action selection. Latency, live interruptions and tool-call timing require separate measurements.">论文报告了 11 个选择题子集的准确率，共 5,500 题。其余 1,100 道视听题考察回应时机、是否回应和连续解说（S6–S8），尚未报告分数。选择题准确率衡量答案或动作选择，端到端延迟、实际打断处理和工具调用时机还需要在线测量。</p>
+          <p class="source-line"><a href="livethinker.pdf#page=17" target="_blank" rel="noopener"><span data-en="Paper §8 · Benchmark design">论文第 8 节 · 评测设计</span> <span aria-hidden="true">↗</span></a> · <a href="blog/index.html#evaluation" data-page><span data-en="All 14 subsets and scoring">14 个子集与计分方式</span> <span aria-hidden="true">→</span></a></p>
+          <h3 id="comparison" data-en="How much does streaming thinking help?">逐块推理带来多大提升？</h3>
+          <p data-en="Each bar compares the same Livethinker model with and without streaming reasoning. We subtract its direct-mode accuracy from its accuracy with reasoning. Both 3B and 7B improve on all 11 scored subsets. The tables include Qwen3-Omni reference models. The paper gives no separate score for the 30B-A3B Livethinker model.">图中每一项都比较同一规模的 Livethinker，增幅等于开启逐块推理后的准确率减去直接回答时的准确率。3B 和 7B 模型在全部 11 个已计分的子集上都有提升。表中的 Qwen3-Omni 系列是参考模型，论文没有单列 Livethinker 30B-A3B 的分数。</p>
+          <div class="article-tabs" data-tabs>
+            <div class="tab-links" role="tablist" aria-label="比较逐块推理与直接回答" data-en-label="Compare streaming thinking with direct mode">
+              <a id="tab-speech-gains" href="#speech-gains" role="tab" aria-controls="speech-gains"><span data-en="Speech · 6 tasks">语音 · 6 项</span></a>
+              <a id="tab-av-gains" href="#av-gains" role="tab" aria-controls="av-gains"><span data-en="Audiovisual · 5 tasks">视听 · 5 项</span></a>
+            </div>
+            <div id="speech-gains" role="tabpanel" aria-labelledby="tab-speech-gains" tabindex="0">
+              <figure class="gains" data-gains="scores-speech" data-enhance hidden>
+                <figcaption><span data-en="Accuracy gain (percentage points)">准确率提升（百分点）</span><b>3B</b><b>7B</b></figcaption>
+                <ol>
+                  <li><span><b>S1</b> <span data-en="Immediate perception">即时感知</span></span></li>
+                  <li><span><b>S2</b> <span data-en="Temporal reasoning">时间推理</span></span></li>
+                  <li><span><b>S3</b> <span data-en="Response timing">回应时机</span></span></li>
+                  <li><span><b>S4</b> <span data-en="Conditional response">条件回应</span></span></li>
+                  <li><span><b>S5</b> <span data-en="Continuous output">连续输出</span></span></li>
+                  <li><span><b>S6</b> <span data-en="Interruption and revision">打断与修正</span></span></li>
+                </ol>
+              </figure>
+              <p data-en="The largest gains were 3.9 points on continuous output (S5) at 3B and 3.2 points on response timing (S3) at 7B.">3B 的最大提升出现在连续输出任务（S5），提高了 3.9 个百分点。7B 的最大提升出现在回应时机任务（S3），提高了 3.2 个百分点。</p>
+            </div>
+            <div id="av-gains" role="tabpanel" aria-labelledby="tab-av-gains" tabindex="0">
+              <figure class="gains" data-gains="scores-av" data-enhance hidden>
+                <figcaption><span data-en="Accuracy gain (percentage points)">准确率提升（百分点）</span><b>3B</b><b>7B</b></figcaption>
+                <ol>
+                  <li><span><b>S1</b> <span data-en="Immediate perception">即时感知</span></span></li>
+                  <li><span><b>S2</b> <span data-en="Retrospective retrieval">回溯检索</span></span></li>
+                  <li><span><b>S3</b> <span data-en="Temporal aggregation">跨时段整合</span></span></li>
+                  <li><span><b>S4</b> <span data-en="Anticipation">事件预测</span></span></li>
+                  <li><span><b>S5</b> <span data-en="State tracking">状态跟踪</span></span></li>
+                </ol>
+              </figure>
+              <p data-en="The largest gains were 4.2 points on state tracking (S5) at 3B and 2.8 points on anticipation (S4) at 7B.">3B 在状态跟踪（S5）上提升最大，为 4.2 个百分点。7B 在事件预测（S4）上提升最大，为 2.8 个百分点。</p>
+            </div>
+          </div>
+          <h3 id="bench-speech" data-en="Speech reasoning accuracy">语音推理准确率</h3>
+          <p data-en="Relative to direct mode, accuracy rose by 2.55 percentage points at 3B and 1.80 at 7B on average across the six speech subsets. On the separate in-domain set, accuracy rose from 72.1% to 74.6% at 3B and from 79.8% to 82.2% at 7B. The original backbones retained higher scores on immediate perception (S1).">与直接回答相比，3B 和 7B 在六个语音子集上的平均增幅分别为 2.55 和 1.80 个百分点。在单独统计的域内测试集上，3B 从 72.1% 提高到 74.6%，7B 从 79.8% 提高到 82.2%。在即时感知（S1）上，两种规模的原始基座仍有更高的准确率。</p>
+          <div class="table-block">
+            <div class="table-scroller" role="region" tabindex="0" aria-label="表 5 · 语音准确率（%）。六个子集各有 500 题，另列 500 个域内样本。" data-en-label="Table 5 · Speech accuracy (%). Each subset has 500 items. The 500 in-domain samples are reported separately.">
+              <table id="scores-speech">
+                <caption data-en="Table 5 · Speech accuracy (%). Each subset has 500 items. The 500 in-domain samples are reported separately.">表 5 · 语音准确率（%）。六个子集各有 500 题，另列 500 个域内样本。</caption>
+                <thead><tr>
+                  <th scope="col" data-en="Model">模型</th>
+                  <th scope="col">S1</th>
+                  <th scope="col">S2</th>
+                  <th scope="col">S3</th>
+                  <th scope="col">S4</th>
+                  <th scope="col">S5</th>
+                  <th scope="col">S6</th>
+                  <th scope="col" data-en="In-domain">域内</th>
+                </tr></thead>
+                <tbody>
+                  <tr class="group-start">
+                    <th scope="row">Qwen2.5-Omni-3B</th>
+                    <td>76.8</td><td>61.2</td><td>49.2</td><td>22.8</td><td>35.8</td><td>38.8</td><td>73.7</td>
+                  </tr>
+                  <tr class="streamer-row">
+                    <th scope="row" data-en="Livethinker-3B · direct">Livethinker-3B · 直接回答</th>
+                    <td>73.3</td><td>63.7</td><td>50.1</td><td>23.7</td><td>32.7</td><td>37.6</td><td>72.1</td>
+                  </tr>
+                  <tr class="streamer-row thinking-row">
+                    <th scope="row" data-en="Livethinker-3B · with thinking">Livethinker-3B · 逐块推理</th>
+                    <td>75.1</td><td>66.5</td><td>52.8</td><td>27.4</td><td>36.6</td><td>38.0</td><td>74.6</td>
+                  </tr>
+                  <tr class="group-start">
+                    <th scope="row">Qwen2.5-Omni-7B</th>
+                    <td>79.0</td><td>65.4</td><td>50.0</td><td>30.0</td><td>25.8</td><td>25.0</td><td>80.6</td>
+                  </tr>
+                  <tr class="streamer-row">
+                    <th scope="row" data-en="Livethinker-7B · direct">Livethinker-7B · 直接回答</th>
+                    <td>77.4</td><td>64.9</td><td>50.5</td><td>31.2</td><td>27.3</td><td>29.6</td><td>79.8</td>
+                  </tr>
+                  <tr class="streamer-row thinking-row">
+                    <th scope="row" data-en="Livethinker-7B · with thinking">Livethinker-7B · 逐块推理</th>
+                    <td>78.2</td><td>67.1</td><td>53.7</td><td>33.4</td><td>28.6</td><td>30.7</td><td>82.2</td>
+                  </tr>
+                  <tr class="group-start">
+                    <th scope="row">Qwen3-Omni-30B-A3B-Instruct</th>
+                    <td><strong>81.8</strong></td><td><strong>74.4</strong></td><td>53.6</td><td>28.4</td><td>34.2</td><td>38.8</td><td>84.5</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">Qwen3-Omni-30B-A3B-Thinking</th>
+                    <td>79.2</td><td>74.0</td><td><strong>56.8</strong></td><td><strong>41.6</strong></td><td><strong>55.0</strong></td><td><strong>39.2</strong></td><td><strong>89.3</strong></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <p class="table-note" data-en="Qwen3-Omni-30B-A3B-Thinking has the highest in-domain score at 89.3%. Bold marks the highest value in each column.">Qwen3-Omni-30B-A3B-Thinking 的域内准确率最高，为 89.3%。加粗表示该列最高值。</p>
+          </div>
+          <p class="source-line"><a href="livethinker.pdf#page=20" target="_blank" rel="noopener"><span data-en="Paper, p. 20 · Table 5, speech accuracy">论文第 20 页 · 表 5 语音推理准确率</span> <span aria-hidden="true">↗</span></a></p>
+          <h3 id="bench-av" data-en="Reasoning over video and a spoken query">视频与口头提问的联合推理</h3>
+          <p data-en="Streaming thinking raised mean audiovisual accuracy from 64.2% to 67.0% at 3B and from 68.5% to 70.7% at 7B. Livethinker-7B with streaming reasoning had the highest average among the models tested. It trailed Qwen3-Omni-Instruct on S1–S3 and led it by 23.8 points on S4 and 8.8 points on S5.">开启逐块推理后，3B 的视听平均准确率从 64.2% 提高到 67.0%，7B 从 68.5% 提高到 70.7%。在所有受测模型中，开启逐块推理的 Livethinker-7B 平均准确率最高。分项来看，它在 S1–S3 上低于 Qwen3-Omni-Instruct，在 S4 和 S5 上分别高出 23.8 和 8.8 个百分点。</p>
+          <div class="table-block">
+            <div class="table-scroller" role="region" tabindex="0" aria-label="表 6 · 视听准确率（%）。平均值为 S1–S5 的算术平均。" data-en-label="Table 6 · Audiovisual accuracy (%). The average is the arithmetic mean over S1–S5.">
+              <table id="scores-av">
+                <caption data-en="Table 6 · Audiovisual accuracy (%). The average is the arithmetic mean over S1–S5.">表 6 · 视听准确率（%）。平均值为 S1–S5 的算术平均。</caption>
+                <thead><tr>
+                  <th scope="col" data-en="Model">模型</th>
+                  <th scope="col">S1</th>
+                  <th scope="col">S2</th>
+                  <th scope="col">S3</th>
+                  <th scope="col">S4</th>
+                  <th scope="col">S5</th>
+                  <th scope="col" data-en="Avg.">平均</th>
+                  <th scope="col" data-en="Text-only">纯文本</th>
+                </tr></thead>
+                <tbody>
+                  <tr class="group-start">
+                    <th scope="row">Qwen2.5-Omni-3B</th>
+                    <td>76.6</td><td>81.0</td><td>80.8</td><td>48.2</td><td>39.0</td><td>65.1</td><td>48.4</td>
+                  </tr>
+                  <tr class="streamer-row">
+                    <th scope="row" data-en="Livethinker-3B · direct">Livethinker-3B · 直接回答</th>
+                    <td>73.8</td><td>80.2</td><td>79.6</td><td>49.4</td><td>38.2</td><td>64.2</td><td>—</td>
+                  </tr>
+                  <tr class="streamer-row thinking-row">
+                    <th scope="row" data-en="Livethinker-3B · with thinking">Livethinker-3B · 逐块推理</th>
+                    <td>75.4</td><td>82.6</td><td>81.8</td><td>52.6</td><td>42.4</td><td>67.0</td><td>—</td>
+                  </tr>
+                  <tr class="group-start">
+                    <th scope="row">Qwen2.5-Omni-7B</th>
+                    <td>76.6</td><td>83.8</td><td>78.8</td><td>58.2</td><td>45.0</td><td>68.5</td><td>51.9</td>
+                  </tr>
+                  <tr class="streamer-row">
+                    <th scope="row" data-en="Livethinker-7B · direct">Livethinker-7B · 直接回答</th>
+                    <td>75.2</td><td>82.4</td><td>79.4</td><td>59.4</td><td>46.2</td><td>68.5</td><td>—</td>
+                  </tr>
+                  <tr class="streamer-row thinking-row">
+                    <th scope="row" data-en="Livethinker-7B · with thinking">Livethinker-7B · 逐块推理</th>
+                    <td>76.0</td><td>85.0</td><td>81.8</td><td>62.2</td><td>48.4</td><td><strong>70.7</strong></td><td>—</td>
+                  </tr>
+                  <tr class="group-start">
+                    <th scope="row">Qwen3-Omni-Instruct</th>
+                    <td><strong>86.4</strong></td><td><strong>92.6</strong></td><td>87.0</td><td>38.4</td><td>39.6</td><td>68.8</td><td><strong>54.0</strong></td>
+                  </tr>
+                  <tr>
+                    <th scope="row">Qwen3-Omni-Thinking</th>
+                    <td>82.4</td><td>90.4</td><td><strong>88.0</strong></td><td>42.0</td><td>37.2</td><td>68.0</td><td>43.6</td>
+                  </tr>
+                  <tr class="group-start">
+                    <th scope="row" data-en="Best rule (without video)">最佳规则（无视频）</th>
+                    <td>56.8</td><td>39.9</td><td>66.2</td><td><strong>86.1</strong></td><td><strong>57.6</strong></td><td>—</td><td>—</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <p class="table-note" data-en="A rule using no video scores 86.1% on S4 and 57.6% on S5, above all evaluated models on both. These subsets alone give limited evidence of video use. S6–S8 are unreported. Bold marks column highs. A dash indicates an unreported score.">不使用视频的规则基线在 S4 和 S5 分别达到 86.1% 和 57.6%，均高于受测模型。仅凭这两个子集的高分难以判断模型是否使用了视频。S6–S8 未报告。加粗表示各列最高值，横线表示未报告。</p>
+          </div>
+          <p class="source-line"><a href="livethinker.pdf#page=21" target="_blank" rel="noopener"><span data-en="Paper, p. 21 · Table 6, audiovisual accuracy">论文第 21 页 · 表 6 视听推理准确率</span> <span aria-hidden="true">↗</span></a></p>
+          <h3 id="streamingbench" data-en="Real-time visual understanding on StreamingBench">StreamingBench 实时视觉理解</h3>
+          <p data-en="On the separate StreamingBench evaluation, the 3B model improved on all ten real-time visual understanding tasks, with a mean gain of 1.54 percentage points.">在独立的 StreamingBench 评测中，3B 模型在十项实时视觉理解任务上的准确率均有提升，平均提高 1.54 个百分点。</p>
+          <p class="source-line"><a href="livethinker.pdf#page=1" target="_blank" rel="noopener"><span data-en="Paper abstract · StreamingBench results">论文摘要 · StreamingBench 结果</span> <span aria-hidden="true">↗</span></a></p>
+        </section>
+
+        <section id="future" aria-labelledby="heading-future">
+          <h2 id="heading-future" data-en="Future work">后续研究</h2>
+          <ul class="core-points">
+            <li><strong data-en="Shorter decision intervals.">缩短决策间隔。</strong> <span data-en="A bus that arrives just after a one-second boundary may go unannounced for nearly a second, even with fast decoding. We plan to test subsecond chunks to see how much sooner the model can respond while retaining accuracy.">目前每秒做一次决策。如果 7 路公交车恰好在整秒过后出现，即使解码很快，也可能要等近一秒才能提醒。我们计划尝试更短的输入块，考察能否在保持准确率的同时更早回应。</span></li>
+            <li><strong data-en="Full-duplex speech.">全双工语音交互。</strong> <span data-en="We plan to combine streaming reasoning with full-duplex speech. When a user interrupts with a correction, the assistant needs to decide when to stop and where to resume, taking account of what the user has already heard.">将流式推理接入语音对话，让助手在说话时继续听。用户中途更正细节时，助手需要结合已经说出的内容，判断何时停下、从哪里继续。</span></li>
+            <li><strong data-en="Parallel tool calls.">并行工具调用。</strong> <span data-en="The assistant could check seat availability on an outbound train while the return search is pending. If the traveler changes the return date, it should repeat only that search and ignore stale results.">例如，去程车次返回后就可以查余票，同时等待返程结果。如果用户更改返程日期，助手只需重查返程，并丢弃过时的查询结果。</span></li>
+            <li><strong data-en="Choosing a reasoning mode.">自主选择推理模式。</strong> <span data-en="The system prompt currently sets the mode. A learned policy could choose between direct replies and streaming thinking based on the input, balancing accuracy, reasoning length and time to first reply.">目前由系统提示指定直接回答或逐块推理。未来可以让模型根据输入选择模式，再评估准确率、推理长度和首次响应时间之间的取舍。</span></li>
+          </ul>
+          <p class="source-line"><a href="livethinker.pdf#page=21" target="_blank" rel="noopener"><span data-en="Paper §11 · Future work">论文第 11 节 · 后续工作</span> <span aria-hidden="true">↗</span></a></p>
+        </section>
+
+        <section id="paper" aria-labelledby="heading-paper">
+          <h2 id="heading-paper" data-en="Paper and authors">论文与作者</h2>
+          <p class="report-title" lang="en">Livethinker: Real-Time Multimodal Reasoning</p>
+          <p lang="en">Junlong Tong, Xin Qiu, Yang Tan, Wenqi Xu, Yiming Liu, Zhenghao Gong, Zhifan Zhou, Anhao Zhao, Xuan Lu, Yingqi Fan, Shengpeng Ji, Xiaoyu Shen</p>
+          <p class="source-line"><span data-en="Corresponding author">通讯作者</span> Xiaoyu Shen · <a href="livethinker.pdf" target="_blank" rel="noopener"><span data-en="Read the paper (PDF)">阅读全文（PDF）</span> <span aria-hidden="true">↗</span></a></p>
+        </section>
+      </article>
+    </div>
+  </main>
+  <footer class="footer" id="footer">
+    <div class="footer-inner page-width">
+      <a href="#top" class="footer-brand">Livethinker</a>
+      <span data-en="Technical blog">技术博客</span>
+      <span class="footer-views" role="status">
+        <span data-en="Site views">累计访问次数</span>
+        <span id="vercount_value_site_pv"><span data-en="Unavailable">暂不可用</span></span>
+      </span>
+      <a href="#top"><span data-en="Back to top">回到顶部</span> <span aria-hidden="true">↑</span></a>
+    </div>
+  </footer>
+</body>
+</html>
